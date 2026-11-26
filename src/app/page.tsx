@@ -61,8 +61,69 @@ export default async function HomePage() {
   const resumes = await getCollection<ResumeDocument>('resumes', true);
   const socialLinks = await getCollection<SocialLink>('social_links', true);
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${siteUrl}/#profilepage`,
+        url: siteUrl,
+        name: `${profile.full_name} — ${profile.headline}`,
+        description: profile.short_intro,
+        mainEntity: {
+          '@id': `${siteUrl}/#person`,
+        },
+      },
+      {
+        '@type': 'Person',
+        '@id': `${siteUrl}/#person`,
+        name: profile.full_name,
+        jobTitle: profile.headline,
+        description: profile.bio || profile.short_intro,
+        url: siteUrl,
+        image: profile.profile_photo_url,
+        email: profile.email ? `mailto:${profile.email}` : undefined,
+        address: {
+          '@type': 'PostalAddress',
+          addressCountry: profile.location || 'India',
+        },
+        knowsAbout: technicalSkills.map((s) => s.skill_name),
+        alumniOf: education.map((e) => ({
+          '@type': 'EducationalOrganization',
+          name: e.institution_name,
+        })),
+        hasCredential: certifications.map((c) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: c.title,
+          recognizedBy: {
+            '@type': 'Organization',
+            name: c.issuing_organisation,
+          },
+        })),
+        sameAs: socialLinks
+          .map((s) => s.url)
+          .filter((u) => u && u.startsWith('http')),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: settings?.website_title || `${profile.full_name} Portfolio`,
+        publisher: {
+          '@id': `${siteUrl}/#person`,
+        },
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      {/* Schema.org JSON-LD for Google Search & LLM Entity Recognition */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* 1. Header with 1-Click Instant Resume Download Modal */}
       <Navbar
         socialLinks={socialLinks}

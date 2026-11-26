@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { getProfile, getWebsiteSettings } from '@/lib/db';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -12,38 +13,79 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  title: 'Mohammad Bilal — Personal Brand & Professional Portfolio CMS',
-  description: 'Official portfolio and verified credentials of Mohammad Bilal. Aspiring Data Analyst & Business Intelligence Specialist skilled in SQL, Power BI, Python, and dimensional data modeling.',
-  keywords: [
-    'Mohammad Bilal',
-    'Data Analyst',
-    'Business Intelligence',
-    'SQL Projects',
-    'Power BI Dashboards',
-    'Python Data Analytics',
-    'Portfolio CMS'
-  ],
-  authors: [{ name: 'Mohammad Bilal' }],
-  creator: 'Mohammad Bilal',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://mohammad-bilal-portfolio.vercel.app',
-    title: 'Mohammad Bilal — Data Analyst & Business Intelligence Specialist',
-    description: 'Explore verified portfolio projects, Power BI executive dashboards, relational database schemas, and academic credentials of Mohammad Bilal.',
-    siteName: 'Mohammad Bilal Portfolio',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Mohammad Bilal — Data Analyst & Business Intelligence Specialist',
-    description: 'Explore verified portfolio projects, Power BI executive dashboards, and credentials of Mohammad Bilal.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const profile = await getProfile();
+  const settings = await getWebsiteSettings();
+
+  const title = settings?.website_title || `${profile.full_name} — ${profile.headline}`;
+  const description =
+    profile.short_intro ||
+    settings?.website_description ||
+    `Official portfolio of ${profile.full_name}, ${profile.headline}.`;
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: `%s | ${profile.full_name}`,
+    },
+    description,
+    keywords: settings?.seo_keywords?.length
+      ? settings.seo_keywords
+      : [
+          profile.full_name,
+          'Data Analyst',
+          'Business Intelligence',
+          'SQL Projects',
+          'Power BI Dashboards',
+          'Python Data Analytics',
+          'BCA Graduate',
+          'Portfolio',
+        ],
+    authors: [{ name: profile.full_name, url: siteUrl }],
+    creator: profile.full_name,
+    publisher: profile.full_name,
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      type: 'profile',
+      locale: 'en_IN',
+      url: siteUrl,
+      title: `${profile.full_name} — ${profile.headline}`,
+      description,
+      siteName: `${profile.full_name} Portfolio`,
+      images: profile.profile_photo_url
+        ? [
+            {
+              url: profile.profile_photo_url,
+              width: 800,
+              height: 800,
+              alt: `${profile.full_name} — ${profile.headline}`,
+            },
+          ]
+        : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${profile.full_name} — ${profile.headline}`,
+      description,
+      images: profile.profile_photo_url ? [profile.profile_photo_url] : undefined,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+  };
+}
 
 export default function RootLayout({
   children,

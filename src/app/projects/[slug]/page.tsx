@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -24,6 +25,34 @@ interface ProjectPageProps {
   }>;
 }
 
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  const profile = await getProfile();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+
+  if (!project || !project.is_published) {
+    return {
+      title: `Project Not Found | ${profile.full_name}`,
+    };
+  }
+
+  return {
+    title: `${project.title} — ${profile.full_name}`,
+    description: project.short_description,
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
+    openGraph: {
+      type: 'article',
+      url: `${siteUrl}/projects/${project.slug}`,
+      title: `${project.title} | ${profile.full_name}`,
+      description: project.short_description,
+      images: project.thumbnail_url ? [{ url: project.thumbnail_url }] : undefined,
+    },
+  };
+}
+
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
@@ -35,9 +64,29 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const profile = await getProfile();
   const socialLinks = await getCollection<SocialLink>('social_links', true);
   const resumes = await getCollection<ResumeDocument>('resumes', true);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+
+  const projectJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    description: project.short_description,
+    url: `${siteUrl}/projects/${project.slug}`,
+    author: {
+      '@type': 'Person',
+      name: profile.full_name,
+      url: siteUrl,
+    },
+    keywords: (project.technologies_used || []).join(', '),
+    genre: project.category,
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       <Navbar socialLinks={socialLinks} resumes={resumes} />
 
       <main className="flex-grow pt-28 pb-20">
