@@ -115,12 +115,11 @@ export const initialEducation: EducationRecord[] = [
 export const initialSkills: TechnicalSkill[] = [
   {
     id: 'skill-1',
-    skill_name: 'SQL & Relational Databases',
-    category: 'SQL and Databases',
-    proficiency_level: 'Advanced',
-    proficiency_percentage: 90,
-    duration_experience: '2+ years',
-    description: 'Complex queries, CTEs, Window functions, Subqueries, Indexing, and Schema Design.',
+    skill_name: 'Microsoft Excel',
+    category: 'Microsoft Excel',
+    proficiency_level: 'Proficient',
+    proficiency_percentage: 85,
+    description: 'Data cleaning, Pivot Tables, formulas, raw data organization, and structured report preparation.',
     display_order: 1,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -128,12 +127,11 @@ export const initialSkills: TechnicalSkill[] = [
   },
   {
     id: 'skill-2',
-    skill_name: 'Power BI & DAX Scripting',
-    category: 'Power BI',
-    proficiency_level: 'Proficient',
-    proficiency_percentage: 85,
-    duration_experience: '1.5 years',
-    description: 'Interactive dashboard design, DAX calculated measures, data modeling (Star Schema), Power Query ETL.',
+    skill_name: 'SQL',
+    category: 'SQL and Databases',
+    proficiency_level: 'Intermediate',
+    proficiency_percentage: 80,
+    description: 'Relational database querying, filtering, joins, aggregations, and data extraction.',
     display_order: 2,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -141,12 +139,11 @@ export const initialSkills: TechnicalSkill[] = [
   },
   {
     id: 'skill-3',
-    skill_name: 'Python for Data Analytics',
-    category: 'Python',
+    skill_name: 'Power BI',
+    category: 'Power BI',
     proficiency_level: 'Intermediate',
     proficiency_percentage: 80,
-    duration_experience: '2 years',
-    description: 'Pandas, NumPy, Matplotlib, Seaborn for data wrangling, cleaning, and exploratory data analysis.',
+    description: 'Interactive dashboards, data modeling, visual reporting, and business KPI tracking.',
     display_order: 3,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -154,12 +151,11 @@ export const initialSkills: TechnicalSkill[] = [
   },
   {
     id: 'skill-4',
-    skill_name: 'Advanced Microsoft Excel',
-    category: 'Microsoft Excel',
-    proficiency_level: 'Advanced',
-    proficiency_percentage: 90,
-    duration_experience: '3 years',
-    description: 'XLOOKUP, Pivot Tables, Power Pivot, Nested Formulas, Data Validation, What-If Analysis.',
+    skill_name: 'Tableau',
+    category: 'Tableau',
+    proficiency_level: 'Intermediate',
+    proficiency_percentage: 75,
+    description: 'Visual analytics, charts, interactive filters, and data storytelling.',
     display_order: 4,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -167,52 +163,12 @@ export const initialSkills: TechnicalSkill[] = [
   },
   {
     id: 'skill-5',
-    skill_name: 'Tableau Visualizations',
-    category: 'Tableau',
+    skill_name: 'Python',
+    category: 'Python',
     proficiency_level: 'Intermediate',
     proficiency_percentage: 75,
-    duration_experience: '1 year',
-    description: 'Storytelling through data, visual analytics, interactive filters, dashboard publishing.',
+    description: 'Practical Python for data handling, basic analysis, and automation.',
     display_order: 5,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'skill-6',
-    skill_name: 'Git & GitHub Version Control',
-    category: 'Development Tools',
-    proficiency_level: 'Proficient',
-    proficiency_percentage: 85,
-    duration_experience: '2 years',
-    description: 'Branch management, pull requests, automated workflow tracking, collaborative development.',
-    display_order: 6,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'skill-7',
-    skill_name: 'Modern Web Development',
-    category: 'Web Development',
-    proficiency_level: 'Intermediate',
-    proficiency_percentage: 75,
-    duration_experience: '1.5 years',
-    description: 'Next.js, TypeScript, Tailwind CSS, REST APIs for building intuitive analytics interfaces.',
-    display_order: 7,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'skill-8',
-    skill_name: 'AI Tools & Prompt Engineering',
-    category: 'AI Tools',
-    proficiency_level: 'Proficient',
-    proficiency_percentage: 85,
-    duration_experience: '1 year',
-    description: 'Harnessing LLM workflows for rapid code analysis, query optimization, and documentation.',
-    display_order: 8,
     is_published: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -222,10 +178,10 @@ export const initialSkills: TechnicalSkill[] = [
 export const initialSoftSkills: SoftSkill[] = [
   {
     id: 'soft-1',
-    title: 'Analytical & Critical Thinking',
-    description: 'Ability to dissect multi-layered business queries into structured, testable hypotheses.',
-    real_life_evidence: 'Designed root-cause diagnostic dashboards during university capstone project identifying a 14% operational bottleneck.',
-    associated_achievement: 'Best Capstone Analytical Solution Award',
+    title: 'Public Speaking & Presentation',
+    description: 'Clear and confident stage presentation, structured articulation, and audience engagement.',
+    real_life_evidence: 'Secured First Rank in the Book Talk Competition at MET Bhujbal Knowledge City.',
+    associated_achievement: 'First Rank — Book Talk Competition',
     display_order: 1,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -233,10 +189,9 @@ export const initialSoftSkills: SoftSkill[] = [
   },
   {
     id: 'soft-2',
-    title: 'Effective Communication & Storytelling',
-    description: 'Translating complex data metrics and statistical nuances into clear, actionable executive insights.',
-    real_life_evidence: 'Delivered weekly analytical presentations to faculty and peer cohorts with zero jargon barrier.',
-    associated_achievement: 'Lead Presenter in Annual Symposium',
+    title: 'Customer Interaction & Communication',
+    description: 'Professional communication, active listening, and clear reporting in business environments.',
+    real_life_evidence: 'Handled customer interaction, customer data management, and managerial assistance during on-site internship at Chanakya Career Point.',
     display_order: 2,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -244,10 +199,9 @@ export const initialSoftSkills: SoftSkill[] = [
   },
   {
     id: 'soft-3',
-    title: 'Collaboration & Team Leadership',
-    description: 'Fostering a positive team atmosphere with active peer code reviews and shared accountability.',
-    real_life_evidence: 'Led a 4-person team in university hackathon, delivering the final product 3 hours ahead of deadline.',
-    associated_achievement: 'Team Lead Recognition Certificate',
+    title: 'Raw Data Analysis & Reporting',
+    description: 'Attention to detail when organizing raw records into clear, accurate summaries.',
+    real_life_evidence: 'Prepared structured analytical reports and assisted management with operational data.',
     display_order: 3,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -255,10 +209,9 @@ export const initialSoftSkills: SoftSkill[] = [
   },
   {
     id: 'soft-4',
-    title: 'Adaptability & Rapid Learning',
-    description: 'Constantly learning new frameworks, libraries, and analytical tooling with rigorous discipline.',
-    real_life_evidence: 'Independently mastered Power BI and DAX scripting in under 6 weeks to complete industry project requirements.',
-    associated_achievement: 'Certified Fast-Track Completion',
+    title: 'Continuous Learning & English Fluency',
+    description: 'Dedicated to continuous self-improvement in both technical analytics and spoken English.',
+    real_life_evidence: 'Actively building English-speaking fluency, interpersonal skills, and practical analytics knowledge.',
     display_order: 4,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -266,109 +219,7 @@ export const initialSoftSkills: SoftSkill[] = [
   }
 ];
 
-export const initialProjects: Project[] = [
-  {
-    id: 'proj-1',
-    slug: 'e-commerce-sales-performance-dashboard',
-    title: 'Executive E-Commerce Sales & Profitability Analytics',
-    short_description: 'End-to-end business intelligence dashboard analyzing multi-year retail transactions across regions, product categories, and customer cohorts.',
-    detailed_description: 'Comprehensive analytics pipeline starting with raw relational transactional records, cleaning missing values, modeling into Star Schema, and delivering actionable executive KPIs in Power BI.',
-    category: 'Power BI Dashboards',
-    problem_statement: 'Retail management faced opaque sales attribution, unclear return rates across regional hubs, and delayed profit margin reporting.',
-    objectives: 'To build a unified automated dashboard tracking gross margins, customer retention, return rates, and shipping turnaround times.',
-    technologies_used: ['Power BI', 'DAX', 'SQL', 'Power Query', 'Star Schema'],
-    tools_frameworks: ['Power BI Desktop', 'PostgreSQL', 'Microsoft Excel'],
-    key_features: [
-      'Dynamic month-over-month sales comparison',
-      'Customer segment churn risk indicator',
-      'Interactive regional heatmaps',
-      'Product category profitability matrix'
-    ],
-    thumbnail_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
-    screenshots: [
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&auto=format&fit=crop&q=80'
-    ],
-    github_url: 'https://github.com/mohammad-bilal/ecommerce-sales-analytics',
-    live_demo_url: 'https://powerbi.microsoft.com',
-    start_date: 'Jan 2024',
-    completion_date: 'Mar 2024',
-    status: 'Completed',
-    key_learnings: 'Mastered advanced DAX filtering contexts, time-intelligence calculations, and dimensional modeling.',
-    future_improvements: 'Plan to integrate automated daily scheduled data refresh and direct alerting via webhook.',
-    display_order: 1,
-    is_featured: true,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'proj-2',
-    slug: 'financial-fraud-detection-exploratory-analysis',
-    title: 'Banking Transaction Fraud Detection & Exploratory Data Analysis',
-    short_description: 'Python-based statistical analysis and risk scoring system identifying anomalous patterns across 200,000+ synthetic financial records.',
-    detailed_description: 'Executed rigorous data preprocessing, handling severe class imbalance with SMOTE techniques, feature engineering on transaction velocity, and visual exploratory analysis using Seaborn.',
-    category: 'Data Analytics',
-    problem_statement: 'Detecting high-frequency micro-transactions and anomalous account deviations before chargeback liabilities occur.',
-    objectives: 'Engineer behavioral features and generate a transparent risk score matrix with high precision and recall.',
-    technologies_used: ['Python', 'Pandas', 'NumPy', 'Seaborn', 'Scikit-Learn', 'Jupyter'],
-    tools_frameworks: ['VS Code', 'Git', 'Jupyter Lab'],
-    key_features: [
-      'Transaction velocity anomaly detection',
-      'Class-imbalance evaluation using Precision-Recall curves',
-      'Correlation heatmap of account risk variables',
-      'Automated outlier detection script'
-    ],
-    thumbnail_url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80',
-    screenshots: [
-      'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&auto=format&fit=crop&q=80'
-    ],
-    github_url: 'https://github.com/mohammad-bilal/fraud-detection-eda',
-    start_date: 'Oct 2023',
-    completion_date: 'Dec 2023',
-    status: 'Completed',
-    key_learnings: 'Gained deep understanding of financial distributions, skewness correction, and fraud indicator thresholds.',
-    future_improvements: 'Integrate a real-time REST API endpoint for instantaneous stream score prediction.',
-    display_order: 2,
-    is_featured: true,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'proj-3',
-    slug: 'hospital-patient-flow-sql-optimization',
-    title: 'Healthcare Patient Flow & Resource Utilization Database System',
-    short_description: 'Relational PostgreSQL schema architecture and complex analytical queries monitoring bed occupancy, doctor rosters, and emergency admission bottlenecks.',
-    detailed_description: 'Created normalized 3NF schemas, partitioned transaction tables by admission year, and developed indexed views reducing reporting query latency by 68%.',
-    category: 'SQL Projects',
-    problem_statement: 'Hospital administration suffered from slow reporting queries and inaccurate real-time bed capacity estimates during peak seasonal surges.',
-    objectives: 'Design an optimized SQL database with materialized views and parameterized stored procedures for real-time reporting.',
-    technologies_used: ['PostgreSQL', 'Complex SQL', 'Window Functions', 'CTEs', 'Database Indexing'],
-    tools_frameworks: ['pgAdmin', 'DBeaver', 'PostgreSQL 15'],
-    key_features: [
-      'Average wait time tracking by medical specialty',
-      'Window function calculation for consecutive bed occupancy',
-      'Optimized composite indices reducing table scans',
-      'Automated error handling with SQL transactions'
-    ],
-    thumbnail_url: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=800&auto=format&fit=crop&q=80',
-    screenshots: [
-      'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&auto=format&fit=crop&q=80'
-    ],
-    github_url: 'https://github.com/mohammad-bilal/hospital-patient-flow-sql',
-    start_date: 'Apr 2024',
-    completion_date: 'May 2024',
-    status: 'Completed',
-    key_learnings: 'Learned database query execution plan analysis (EXPLAIN ANALYZE) and optimal index placement.',
-    future_improvements: 'Implement continuous CDC (Change Data Capture) replication for downstream data lake storage.',
-    display_order: 3,
-    is_featured: true,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
+export const initialProjects: Project[] = [];
 
 export const initialCertifications: Certification[] = [];
 
@@ -455,76 +306,16 @@ export const initialCommunication: CommunicationMilestone[] = [
   }
 ];
 
-export const initialEvents: EventItem[] = [
-  {
-    id: 'ev-1',
-    title: 'Hands-on Masterclass: Cloud Data Warehousing with BigQuery & SQL',
-    category: 'Technical Workshops',
-    organisation: 'Google Developer Student Clubs',
-    date: 'February 2024',
-    venue: 'Auditorium Hall, Apex Campus',
-    description: 'Intensive 2-day hands-on workshop building partitioned analytical tables and executing serverless SQL queries on public big data repositories.',
-    participation_type: 'Participant',
-    display_order: 1,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'ev-2',
-    title: 'Organizer: Campus Tech Fair & Data Analytics Showcase',
-    category: 'College Events',
-    organisation: 'Department of Computer Science',
-    date: 'November 2023',
-    venue: 'Main Exhibition Ground',
-    description: 'Coordinated technical logistics, team registrations, and visual dashboard displays for over 20 student exhibition booths.',
-    participation_type: 'Organizer',
-    display_order: 2,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
+export const initialEvents: EventItem[] = [];
 
-export const initialGallery: GalleryMedia[] = [
-  {
-    id: 'gal-1',
-    title: 'Receiving 1st Place Trophy at Inter-Collegiate DataThon',
-    media_type: 'image',
-    media_url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1000&auto=format&fit=crop&q=80',
-    thumbnail_url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=500&auto=format&fit=crop&q=80',
-    event_category: 'Competitions',
-    caption: 'Presentation and award ceremony at the Apex DataThon 2024.',
-    upload_date: '2024-03-20',
-    is_featured: true,
-    display_order: 1,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'gal-2',
-    title: 'Live Technical Workshop on Power BI Dashboards',
-    media_type: 'image',
-    media_url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1000&auto=format&fit=crop&q=80',
-    thumbnail_url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=500&auto=format&fit=crop&q=80',
-    event_category: 'Workshops',
-    caption: 'Conducting an interactive dashboard session for junior student cohorts.',
-    upload_date: '2024-02-12',
-    is_featured: true,
-    display_order: 2,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
+export const initialGallery: GalleryMedia[] = [];
 
 export const initialCareerGoals: CareerGoal[] = [
   {
     id: 'goal-1',
     category: 'Desired Job Roles',
-    title: 'Data Analyst / Junior Business Intelligence Specialist',
-    description: 'Seeking an impactful role within a data-driven enterprise where I can apply analytical rigor, SQL modeling, and dashboard development.',
+    title: 'Data Analyst',
+    description: 'Seeking an entry-level Data Analyst role to apply SQL, Excel, Power BI, Tableau, and Python skills to real-world business problems.',
     target_timeline: 'Immediate',
     display_order: 1,
     is_published: true,
@@ -534,70 +325,17 @@ export const initialCareerGoals: CareerGoal[] = [
   {
     id: 'goal-2',
     category: 'Desired Job Roles',
-    title: 'MIS & Reporting Analyst',
-    description: 'Contributing to operational clarity by designing robust management information systems and automated business metric trackers.',
+    title: 'Business Analyst / MIS Executive',
+    description: 'Contributing to raw data analysis, structured report preparation, and operational support for business teams.',
     target_timeline: 'Immediate',
     display_order: 2,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'goal-3',
-    category: 'Technologies Currently Learning',
-    title: 'Cloud Data Warehousing (Snowflake & dbt)',
-    description: 'Deepening capabilities in modern cloud data warehousing, SQL transformations with dbt, and automated data testing.',
-    target_timeline: 'Q3 - Q4 2024',
-    display_order: 3,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'goal-4',
-    category: 'Future Goals',
-    title: 'Enterprise Analytics Engineering',
-    description: 'Growing towards end-to-end analytics engineering, building scalable semantic layers, and contributing to strategic data architecture.',
-    target_timeline: '2025 - 2026',
-    display_order: 4,
     is_published: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   }
 ];
 
-export const initialResumes: ResumeDocument[] = [
-  {
-    id: 'res-doc-1',
-    title: 'Mohammad Bilal — Data Analyst Resume (Comprehensive)',
-    target_role: 'Data Analyst',
-    description: 'Tailored for Data Analyst and Business Intelligence Analyst positions, highlighting SQL, Power BI, Python, and statistical modeling achievements.',
-    file_url: '/documents/Mohammad_Bilal_Data_Analyst_Resume.pdf',
-    file_size: '180 KB',
-    upload_date: '2024-06-15',
-    is_active: true,
-    is_featured: true,
-    display_order: 1,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'res-doc-2',
-    title: 'Mohammad Bilal — MIS & Reporting Executive Resume',
-    target_role: 'MIS Executive / Reporting Analyst',
-    description: 'Targeted for MIS, Operations Reporting, and Business Analytics roles emphasizing Advanced Excel, Power Query, and SQL automation.',
-    file_url: '/documents/Mohammad_Bilal_MIS_Resume.pdf',
-    file_size: '165 KB',
-    upload_date: '2024-06-15',
-    is_active: true,
-    is_featured: false,
-    display_order: 2,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  }
-];
+export const initialResumes: ResumeDocument[] = [];
 
 export const initialSocialLinks: SocialLink[] = [
   {

@@ -559,6 +559,31 @@ export default function AdminDashboardPage() {
         {/* TAB: OVERVIEW */}
         {activeTab === 'overview' && stats && (
           <div className="space-y-8">
+            {/* Database Persistence Status Banner */}
+            <div className={`p-4 rounded-2xl border text-xs flex items-start gap-3 ${
+              stats.persistentStorage
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-amber-50 border-amber-200 text-amber-900'
+            }`}>
+              {stats.persistentStorage ? (
+                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <span className="font-bold block">
+                  {stats.persistentStorage
+                    ? 'Cloud Database Connected (Supabase)'
+                    : 'Local Storage Mode (Supabase Not Connected)'}
+                </span>
+                <span className="text-[11px] opacity-90">
+                  {stats.persistentStorage
+                    ? 'All edits, uploads, and deletions made here save permanently to your live website.'
+                    : 'On your local PC, edits save to disk. On Vercel live hosting, connect free Supabase (NEXT_PUBLIC_SUPABASE_URL & NEXT_PUBLIC_SUPABASE_ANON_KEY) so your edits & CV uploads persist permanently.'}
+                </span>
+              </div>
+            </div>
+
             {/* Quick Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">

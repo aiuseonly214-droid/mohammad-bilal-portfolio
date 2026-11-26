@@ -136,7 +136,11 @@ export async function updateProfile(data: Partial<Profile>): Promise<Profile> {
     if (sb) {
       const { data: updated, error } = await sb
         .from('profiles')
-        .upsert({ ...data, updated_at: new Date().toISOString() })
+        .upsert({
+          id: data.id || '00000000-0000-0000-0000-000000000001',
+          ...data,
+          updated_at: new Date().toISOString()
+        })
         .select()
         .single();
       if (!error && updated) return updated as Profile;
@@ -179,7 +183,7 @@ export async function updateWebsiteSettings(data: Partial<WebsiteSettings>): Pro
 }
 
 // Generic collection getter with public/admin filter
-export async function getCollection<T extends { is_published?: boolean; is_active?: boolean; display_order?: number }>(
+export async function getCollection<T extends object>(
   tableName: keyof Omit<StoreSchema, 'profile' | 'settings'>,
   onlyPublished: boolean = true
 ): Promise<T[]> {
@@ -194,7 +198,9 @@ export async function getCollection<T extends { is_published?: boolean; is_activ
           query = query.eq('is_published', true);
         }
       }
-      query = query.order('display_order', { ascending: true });
+      if (tableName !== 'contact_messages' && tableName !== 'media_assets') {
+        query = query.order('display_order', { ascending: true });
+      }
       const { data, error } = await query;
       if (!error && data) return data as T[];
     }
@@ -204,12 +210,17 @@ export async function getCollection<T extends { is_published?: boolean; is_activ
   let filtered = list;
   if (onlyPublished) {
     filtered = list.filter((item) => {
-      if (tableName === 'social_links') return item.is_active !== false;
+      const rec = item as { is_published?: boolean; is_active?: boolean };
+      if (tableName === 'social_links') return rec.is_active !== false;
       if (tableName === 'contact_messages' || tableName === 'media_assets') return true;
-      return item.is_published !== false;
+      return rec.is_published !== false;
     });
   }
-  return filtered.sort((a, b) => ((a.display_order ?? 0) - (b.display_order ?? 0)));
+  return filtered.sort((a, b) => {
+    const da = (a as { display_order?: number }).display_order ?? 0;
+    const db = (b as { display_order?: number }).display_order ?? 0;
+    return da - db;
+  });
 }
 
 // Add item to collection
@@ -312,22 +323,46 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 
 // Public dashboard summary statistics calculated dynamically from DB
 export async function getDashboardStats() {
-  const store = readLocalStore();
+  const [
+    projects,
+    certifications,
+    achievements,
+    education,
+    experiences,
+    technical_skills,
+    soft_skills,
+    gallery_media,
+    contact_messages,
+    resumes
+  ] = await Promise.all([
+    getCollection<Project>('projects', false),
+    getCollection<Certification>('certifications', false),
+    getCollection<Achievement>('achievements', false),
+    getCollection<EducationRecord>('education', false),
+    getCollection<Experience>('experiences', false),
+    getCollection<TechnicalSkill>('technical_skills', false),
+    getCollection<SoftSkill>('soft_skills', false),
+    getCollection<GalleryMedia>('gallery_media', false),
+    getCollection<ContactMessage>('contact_messages', false),
+    getCollection<ResumeDocument>('resumes', false),
+  ]);
+
   return {
-    totalProjects: store.projects.length,
-    publishedProjects: store.projects.filter(p => p.is_published).length,
-    totalCertifications: store.certifications.length,
-    publishedCertifications: store.certifications.filter(c => c.is_published).length,
-    totalAchievements: store.achievements.length,
-    totalEducation: store.education.length,
-    totalExperiences: store.experiences.length,
-    totalSkills: store.technical_skills.length,
-    totalSoftSkills: store.soft_skills.length,
-    totalGalleryMedia: store.gallery_media.length,
-    totalMessages: store.contact_messages.length,
-    unreadMessages: store.contact_messages.filter(m => !m.is_read).length,
-    totalResumes: store.resumes.length,
-    activeResumes: store.resumes.filter(r => r.is_active && r.is_published).length,
+    totalProjects: projects.length,
+    publishedProjects: projects.filter(p => p.is_published).length,
+    totalCertifications: certifications.length,
+    publishedCertifications: certifications.filter(c => c.is_published).length,
+    totalAchievements: achievements.length,
+    totalEducation: education.length,
+    totalExperiences: experiences.length,
+    totalSkills: technical_skills.length,
+    totalSoftSkills: soft_skills.length,
+    totalGalleryMedia: gallery_media.length,
+    totalMessages: contact_messages.length,
+    unreadMessages: contact_messages.filter(m => !m.is_read).length,
+    totalResumes: resumes.length,
+    activeResumes: resumes.filter(r => r.is_active && r.is_published).length,
+    persistentStorage: isSupabaseConfigured,
   };
 }
 
