@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Users, Lightbulb, MessageSquare, Brain, Compass, Award } from 'lucide-react';
+import { Brain, Award } from 'lucide-react';
 import { SoftSkill } from '@/types/database';
 
 interface SoftSkillsSectionProps {

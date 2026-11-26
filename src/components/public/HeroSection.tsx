@@ -190,6 +190,7 @@ export default function HeroSection({
                   fill
                   sizes="(max-width: 640px) 256px, 320px"
                   className="object-cover"
+                  unoptimized={profile.profile_photo_url?.startsWith('data:')}
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#142B4A]/60 via-transparent to-transparent" />

@@ -66,15 +66,24 @@ export async function POST(req: Request) {
       }
     }
 
-    // 2. Local public fallback
+    // 2. Local public fallback (with Data URL fallback for read-only serverless environments)
     if (!fileUrl) {
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
+      try {
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        const filePath = path.join(uploadDir, fileName);
+        fs.writeFileSync(filePath, buffer);
+        fileUrl = `/uploads/${fileName}`;
+      } catch (fsErr) {
+        if (file.size <= 2 * 1024 * 1024) {
+          const base64 = buffer.toString('base64');
+          fileUrl = `data:${file.type};base64,${base64}`;
+        } else {
+          throw fsErr;
+        }
       }
-      const filePath = path.join(uploadDir, fileName);
-      fs.writeFileSync(filePath, buffer);
-      fileUrl = `/uploads/${fileName}`;
     }
 
     // Record in media assets

@@ -47,7 +47,12 @@ export default function ResumeModal({ isOpen, onClose, resumes }: ResumeModalPro
 
         {/* Resumes List */}
         <div className="space-y-3">
-          {resumes.map((doc) => (
+          {resumes.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+              No active resume PDFs are currently published. Please check back soon or use the Contact form.
+            </div>
+          ) : (
+            resumes.map((doc) => (
             <div
               key={doc.id}
               className={`p-4 rounded-2xl border transition-all ${
@@ -94,7 +99,8 @@ export default function ResumeModal({ isOpen, onClose, resumes }: ResumeModalPro
                 <span>Verified ATS format</span>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
 
         <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">

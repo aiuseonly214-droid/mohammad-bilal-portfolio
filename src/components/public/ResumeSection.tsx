@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, Download, CheckCircle, Sparkles } from 'lucide-react';
+import { FileText, Download, Sparkles } from 'lucide-react';
 import { ResumeDocument } from '@/types/database';
 
 interface ResumeSectionProps {

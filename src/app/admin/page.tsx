@@ -33,7 +33,8 @@ import {
   Check,
   X,
   Upload,
-  FileUp
+  FileUp,
+  Menu
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -58,6 +59,7 @@ export default function AdminDashboardPage() {
   const [searchFilter, setSearchFilter] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Show toast notification helper
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
@@ -223,6 +225,9 @@ export default function AdminDashboardPage() {
           const json = await res.json();
           setProfileData(json.data);
           showToast('Profile updated successfully');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || 'Failed to update profile', 'error');
         }
       } else if (activeTab === 'settings') {
         const res = await fetch('/api/admin/crud', {
@@ -234,6 +239,9 @@ export default function AdminDashboardPage() {
           const json = await res.json();
           setSettingsData(json.data);
           showToast('Website settings saved');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || 'Failed to save settings', 'error');
         }
       } else if (editingItem && editingItem.id) {
         // Update existing item
@@ -254,6 +262,9 @@ export default function AdminDashboardPage() {
           setIsModalOpen(false);
           setEditingItem(null);
           showToast('Changes saved successfully');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || 'Failed to update record', 'error');
         }
       } else {
         // Create new item
@@ -268,6 +279,9 @@ export default function AdminDashboardPage() {
           setIsModalOpen(false);
           setEditingItem(null);
           showToast('New record added successfully');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || 'Failed to add record', 'error');
         }
       }
     } catch {
@@ -444,18 +458,28 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <Link
-              href="/"
-              target="_blank"
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
-              title="View Live Public Portfolio"
-            >
-              <ExternalLink className="w-4 h-4" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/"
+                target="_blank"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+                title="View Live Public Portfolio"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+                className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+                aria-label="Toggle admin menu"
+              >
+                {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
           {/* Nav Items */}
-          <nav className="p-3 space-y-1 max-h-[calc(100vh-160px)] overflow-y-auto">
+          <nav className={`${mobileSidebarOpen ? 'block' : 'hidden'} md:block p-3 space-y-1 max-h-[60vh] md:max-h-[calc(100vh-160px)] overflow-y-auto`}>
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -465,6 +489,7 @@ export default function AdminDashboardPage() {
                   onClick={() => {
                     setActiveTab(item.id);
                     setSearchFilter('');
+                    setMobileSidebarOpen(false);
                   }}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isActive
@@ -1064,9 +1089,19 @@ export default function AdminDashboardPage() {
                   }
                 });
 
+                if (activeTab === 'projects' && !updates.slug && updates.title) {
+                  updates.slug = String(updates.title)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '');
+                }
+
                 if (!editingItem) {
                   updates.is_published = true;
                   updates.display_order = collectionData.length + 1;
+                  if (activeTab === 'resumes' || activeTab === 'social_links') {
+                    updates.is_active = true;
+                  }
                 }
 
                 handleSaveItem(updates);
@@ -1099,12 +1134,13 @@ export default function AdminDashboardPage() {
                   </label>
                   <input
                     type="text"
-                    name={activeTab === 'education' ? 'institution_name' : activeTab === 'experiences' ? 'organisation' : activeTab === 'social_links' ? 'platform' : 'category'}
+                    name={activeTab === 'education' ? 'institution_name' : activeTab === 'experiences' ? 'organisation' : activeTab === 'social_links' ? 'platform' : activeTab === 'resumes' ? 'target_role' : 'category'}
                     defaultValue={
                       editingItem?.category ||
                       editingItem?.institution_name ||
                       editingItem?.organisation ||
                       editingItem?.platform ||
+                      editingItem?.target_role ||
                       ''
                     }
                     className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"

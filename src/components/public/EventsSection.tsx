@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Calendar, MapPin, Users, Award, ExternalLink } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import { EventItem } from '@/types/database';
 
 interface EventsSectionProps {

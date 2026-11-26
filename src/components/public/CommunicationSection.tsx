@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Mic, Video, Calendar, Sparkles, Award } from 'lucide-react';
+import { Mic, Sparkles } from 'lucide-react';
 import { CommunicationMilestone } from '@/types/database';
 
 interface CommunicationSectionProps {

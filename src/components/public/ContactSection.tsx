@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, MessageSquare, Send, CheckCircle2, AlertCircle, Phone, MapPin } from 'lucide-react';
+import { Mail, Send, CheckCircle2, AlertCircle, Phone, MapPin } from 'lucide-react';
 import { Profile, SocialLink } from '@/types/database';
 
 interface ContactSectionProps {

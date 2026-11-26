@@ -13,7 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { getProjectBySlug, getProfile, getCollection } from '@/lib/db';
-import { SocialLink } from '@/types/database';
+import { SocialLink, ResumeDocument } from '@/types/database';
 import Navbar from '@/components/public/Navbar';
 import Footer from '@/components/public/Footer';
 import { GithubIcon } from '@/components/ui/BrandIcons';
@@ -34,10 +34,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
   const profile = await getProfile();
   const socialLinks = await getCollection<SocialLink>('social_links', true);
+  const resumes = await getCollection<ResumeDocument>('resumes', true);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar socialLinks={socialLinks} />
+      <Navbar socialLinks={socialLinks} resumes={resumes} />
 
       <main className="flex-grow pt-28 pb-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

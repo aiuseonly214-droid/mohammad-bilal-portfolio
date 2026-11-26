@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Image as ImageIcon, Video, X, Eye, Calendar, Tag } from 'lucide-react';
+import { X, Eye } from 'lucide-react';
 import { GalleryMedia } from '@/types/database';
 
 interface GallerySectionProps {
