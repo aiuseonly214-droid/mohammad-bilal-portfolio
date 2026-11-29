@@ -1,137 +1,159 @@
-# Mohammad Bilal — Personal Brand & Professional Portfolio CMS
+<div align="center">
 
-A production-ready, full-stack personal portfolio and dynamic Content Management System (CMS) designed for **Mohammad Bilal**, aspiring Data Analyst and Business Intelligence specialist.
+# Mohammad Bilal — Personal Brand & Portfolio Platform
 
-Developed with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **PostgreSQL / Supabase**, and **Google Gemini AI**.
+**Data Analyst · Business Intelligence · SQL · Power BI · Python**
 
----
+[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-mohammad--bilal--portfolio--red.vercel.app-142B4A?style=for-the-badge&logo=vercel&logoColor=white)](https://mohammad-bilal-portfolio-red.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%26_Storage-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-## Architecture Overview
+*A full-stack, CMS-powered personal portfolio engineered for fast recruiter scanning, ATS resume delivery, AI-assisted FAQ discovery, and search engine visibility.*
 
-The system consists of two distinct, integrated environments:
-
-1. **Public Portfolio Website (`/`)**:
-   - Modern corporate aesthetic with Navy Blue (`#142B4A`), Slate Blue, White, and Light Grey palette.
-   - 17 independently manageable, data-driven sections.
-   - Dynamic real-time calculated metrics directly from published records.
-   - Dedicated interactive project detail case-study pages (`/projects/[slug]`).
-   - ATS-friendly downloadable role-specific resumes.
-   - High-performance, mobile-first responsive design.
-   - AI Recruiter FAQ Assistant floating widget answering inquiries grounded exclusively in verified published portfolio records.
-
-2. **Private Admin Dashboard (`/admin`)**:
-   - Private administrative cockpit protected by session authentication.
-   - Real-time database metrics (live projects, drafts, certs, inquiries).
-   - Complete CRUD operations (Add, Edit, Delete, Toggle Publish/Draft, Reorder).
-   - Confirmation dialogs for destructive actions.
-   - Media manager and asset upload handler.
-   - Inbound contact messages inbox (mark read/unread, delete).
-   - Global website settings & SEO editor.
+</div>
 
 ---
 
-## Public Website Sections
+## Brand & Design Philosophy
 
-| Section | Description | Database Table |
-|---|---|---|
-| **A. Homepage Hero** | Professional photo, animated rotating headlines, bio, desired roles, primary skills, dynamic stats, CTA buttons, dynamic social links | `profiles`, `social_links` |
-| **B. About Me** | Biography, personal introduction, educational foundation, career philosophy, core strengths, learning mindset | `profiles` |
-| **C. Academic Profile** | Multi-record education with timeline view & card grid toggle, CGPA/grades, coursework, credentials | `education` |
-| **D. Technical Skills** | Categorized skills (SQL, Power BI, Python, Excel, Tableau, AI tools), visual proficiency indicators, experience duration | `technical_skills` |
-| **E. Soft Skills** | Behavioral competencies with real-life demonstrated evidence and associated achievements | `soft_skills` |
-| **F. Projects Portfolio** | Filterable case studies by category, live search, screenshots, GitHub and demo links, problem statements, key features | `projects` |
-| **G. Certifications** | Industry credentials, credential IDs, verification links, issuing organization, preview modal | `certifications` |
-| **H. Achievements & Awards** | Inter-collegiate hackathon wins, academic honors, distinction details, evidence verification | `achievements` |
-| **I. Experience & Internships** | Chronological timeline, organization, role, responsibilities, contributions, skills applied | `experiences` |
-| **J. Research & Publications** | Academic papers, clear submission status badges (Submitted, Accepted, Under Review, Published), DOI/URLs | `research_publications` |
-| **K. Speaking & Growth Journey** | English fluency journey, public speaking milestones, debates, symposium presentations | `communication_journey` |
-| **L. Workshops & Events** | Technical workshops, campus events, hackathons with venues, dates and participation roles | `events` |
-| **M. Photo & Video Gallery** | Event-based categories, responsive gallery grid, interactive Lightbox modal | `gallery_media` |
-| **N. Career Goals & Aspirations** | Desired roles, immediate targets, currently learning technologies, future roadmap | `career_goals` |
-| **O. Resume & CV Management** | Downloadable role-specific ATS resumes (Data Analyst, MIS Executive), file size, update date | `resumes` |
-| **P. Dynamic Social Links** | Fully dynamic links across header, hero, contact, and footer without hardcoded URLs | `social_links` |
-| **Q. Contact Section** | Contact form with server-side validation, spam protection honeypot, direct WhatsApp/Email links | `contact_messages` |
-| **AI Recruiter Assistant** | Floating FAQ widget answering recruiter inquiries grounded strictly in verified published portfolio data | `/api/chat-faq` |
+| Dimension | Implementation |
+|---|---|
+| **Brand Identity** | **Mohammad Bilal** — Data Analytics & Business Intelligence Specialist |
+| **Visual Palette** | Executive Navy (`#142B4A`), Deep Slate (`#203F66`), Accent Blue (`#3478C9`), Crisp White (`#FFFFFF`) |
+| **Recruiter UX** | Streamlined high-signal layout designed for 6-second scanning, instant PDF resume download, and interactive project case studies |
+| **AI & Search Ready** | Built-in AI Recruiter FAQ Chatbot, dynamic `/llms.txt`, Schema.org `Person` / `ProfilePage` JSON-LD, and XML sitemap |
 
 ---
 
-## Setup & Local Development
+## System Architecture
 
-### 1. Prerequisites
-- **Node.js** v18+ or v20+
-- **npm** or **pnpm**
+```mermaid
+flowchart LR
+    Visitor["Recruiter / Visitor"] --> Public["Public Portfolio (/) & Case Studies (/projects/[slug])"]
+    Visitor --> Bot["AI Recruiter FAQ Widget (/api/chat-faq)"]
+    Visitor --> Contact["Contact Form (/api/contact)"]
+    Crawlers["Google & LLM Crawlers"] --> SEO["/sitemap.xml · /robots.txt · /llms.txt · JSON-LD"]
 
-### 2. Installation
-```bash
-# Clone or navigate to the project directory
-cd mohammad-bilal-portfolio
+    Owner["Portfolio Owner"] --> Admin["Private Admin CMS (/admin)"]
+    Admin --> Auth["Auth API (/api/admin/auth)"]
+    Admin --> CRUD["CRUD API (/api/admin/crud)"]
+    Admin --> Upload["Upload API (/api/upload)"]
 
-# Install dependencies
-npm install
+    Public --> DB["Supabase PostgreSQL (18 Tables)"]
+    Bot --> Gemini["Google Gemini AI + Grounded Fallback"]
+    Bot --> DB
+    Contact --> DB
+    CRUD --> DB
+    Upload --> Storage["Supabase Storage (portfolio-assets)"]
 ```
 
-### 3. Environment Variables
-Copy `.env.example` to `.env.local`:
+---
+
+## Public Portfolio Structure
+
+All public sections are dynamically powered by Supabase PostgreSQL and fetched in parallel (`Promise.all`) on every request:
+
+| Order | Section | Purpose for Recruiters | Data Source |
+|---|---|---|---|
+| **1** | **Hero & Quick Stats** | Rotating role headlines, live project/cert/degree counts, target roles, 1-click resume modal | `profiles`, `social_links`, `resumes` |
+| **2** | **About** | Analytical background, professional philosophy, core strengths, career focus | `profiles` |
+| **3** | **Projects Portfolio** | Filterable & searchable case studies, impact highlights, GitHub/live demo links, dedicated `/projects/[slug]` pages | `projects` |
+| **4** | **Experience** | Chronological timeline of roles/internships, responsibilities, business contributions | `experiences` |
+| **5** | **Technical Skills** | Categorized competencies (SQL, Power BI, Python, Excel, AI tools) with proficiency tiers | `technical_skills` |
+| **6** | **Certifications** | Verified credentials with issuing orgs, credential IDs, and verification links | `certifications` |
+| **7** | **Achievements** | Academic distinctions, hackathon awards, and supporting evidence | `achievements` |
+| **8** | **Academic Profile** | Education timeline and card views with institutions, grades/CGPA, and coursework | `education` |
+| **9** | **Activities Hub** | Tabbed showcase for Public Speaking, Workshops/Events, Research Publications, and Gallery | `communication_journey`, `events`, `research_publications`, `gallery_media` |
+| **10** | **ATS Resumes** | Role-specific downloadable PDF resumes (e.g., Data Analyst, BI/MIS) | `resumes` |
+| **11** | **Contact** | Validated inquiry form + direct Email, LinkedIn, GitHub, and WhatsApp channels | `contact_messages`, `social_links` |
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Role |
+|---|---|---|
+| **Framework** | Next.js 15.5 (App Router, Turbopack) | Server-side rendering, API routes, metadata & sitemap generation |
+| **Language** | TypeScript 5 | End-to-end type safety across database models, APIs, and UI |
+| **Styling** | Tailwind CSS v4 + Lucide Icons | Responsive utility-first styling and clean vector iconography |
+| **Database & Storage** | Supabase (PostgreSQL + Storage) | Relational CMS tables (`portfolio-assets` bucket for images & PDFs) |
+| **AI Assistant** | `@google/genai` (Gemini API) | Grounded recruiter FAQ chatbot with deterministic keyword fallback |
+| **Hosting** | Vercel | Edge deployment, automatic CI/CD from `main`, environment management |
+
+---
+
+## Security & Performance Engineering
+
+| Area | Control Implemented |
+|---|---|
+| **Session Security** | `httpOnly`, `sameSite: lax`, `secure` (in production) admin cookie signed against `ADMIN_SESSION_SECRET` |
+| **Protected Endpoints** | `/api/admin/crud` and `/api/upload` enforce server-side `checkAdminAuth()` via shared [`src/lib/auth.ts`](./src/lib/auth.ts) |
+| **Attack Surface Minimization** | Admin CMS (`/admin`) is intentionally omitted from public navigation and footer links |
+| **Spam & Abuse Protection** | `/api/contact` enforces honeypot trapping, strict field validation, and IP rate limiting (3 requests / 10 min) |
+| **Upload Hardening** | `/api/upload` validates MIME whitelist (`JPG, PNG, WEBP, GIF, SVG, PDF, MP4`) and enforces a 10 MB file cap |
+| **Query Performance** | Parallelized database reads (`Promise.all`) across homepage, layout metadata, chatbot, and `/llms.txt` |
+
+---
+
+## SEO & LLM Discoverability
+
+| Endpoint / Feature | Purpose |
+|---|---|
+| [`/sitemap.xml`](./src/app/sitemap.ts) | Dynamic XML sitemap covering homepage, `/llms.txt`, and all published `/projects/[slug]` pages |
+| [`/robots.txt`](./src/app/robots.ts) | Allows indexing of public pages while blocking `/admin` and `/api/*` |
+| [`/llms.txt`](./src/app/llms.txt/route.ts) | Structured plain-text portfolio knowledge feed for AI assistants and LLM crawlers |
+| **Schema.org JSON-LD** | `ProfilePage`, `Person`, `WebSite`, `EducationalOccupationalCredential`, and `alumniOf` graph in [`src/app/page.tsx`](./src/app/page.tsx) |
+
+---
+
+## Local Development
+
+### 1. Prerequisites
+- **Node.js** `18+` (or `20+`)
+- **npm**
+
+### 2. Install & Configure
 ```bash
+git clone https://github.com/aiuseonly214-droid/mohammad-bilal-portfolio.git
+cd mohammad-bilal-portfolio
+npm install
 cp .env.example .env.local
 ```
 
-Configure your credentials:
-```env
-# Admin Login Credentials (Set your own in .env.local)
-ADMIN_EMAIL=your-email@example.com
-ADMIN_PASSWORD=your-secret-password
+Update `.env.local` with your credentials:
 
-# Supabase (Optional for local test; app runs seamlessly with persistent local fallback)
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+| Variable | Required | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes (for DB) | Your Supabase Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes (for DB) | Supabase public/publishable anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes (server) | Supabase service role key (server-side only) |
+| `ADMIN_EMAIL` | Yes | Admin login email for `/admin` |
+| `ADMIN_PASSWORD` | Yes | Admin login password for `/admin` |
+| `ADMIN_SESSION_SECRET` | Yes (prod) | Random 32+ character secret for session cookies |
+| `NEXT_PUBLIC_SITE_URL` | Yes (prod) | Canonical live URL (`https://mohammad-bilal-portfolio-red.vercel.app`) |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key (uses grounded fallback if omitted) |
 
-# Google Gemini AI (Optional; includes built-in keyword FAQ fallback)
-GEMINI_API_KEY=your-gemini-api-key
-```
+### 3. Supabase Database Setup
+1. Open your Supabase project → **SQL Editor**.
+2. Run [`supabase/supabase_complete_setup.sql`](./supabase/supabase_complete_setup.sql) to create all 18 tables, RLS policies, and starter data.
+3. In **Storage**, ensure a public bucket named `portfolio-assets` exists.
 
-### 4. Run Development Server
+### 4. Run Locally
 ```bash
 npm run dev
 ```
-
-Visit [http://localhost:3000](http://localhost:3000) for the public portfolio.
-Visit [http://localhost:3000/admin](http://localhost:3000/admin) to log in to the private CMS.
-
----
-
-## Supabase PostgreSQL Setup
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Go to **SQL Editor** in your Supabase dashboard.
-3. Paste and run the contents of [`supabase/schema.sql`](./supabase/schema.sql) to create all 17 tables, foreign keys, and Row Level Security (RLS) policies.
-4. Paste and run [`supabase/seed.sql`](./supabase/seed.sql) to populate initial verified starter data for Mohammad Bilal.
-5. In **Storage**, create a public bucket named `portfolio-assets`.
-6. Add your Supabase URL and keys to `.env.local` or Vercel Environment Variables.
+- **Public Portfolio:** `http://localhost:3000`
+- **Admin CMS:** `http://localhost:3000/admin`
 
 ---
 
-## Deployment to Vercel
+## Scripts
 
-1. Push this repository to GitHub or GitLab.
-2. Import the project into [Vercel](https://vercel.com).
-3. Set the Environment Variables in the Vercel Dashboard:
-   - `ADMIN_EMAIL` (your custom secret email)
-   - `ADMIN_PASSWORD` (your custom strong password)
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `GEMINI_API_KEY`
-4. Click **Deploy**. Vercel will build and launch the site globally on edge networks.
-
----
-
-## Testing & Verification Report
-
-- **Public Site**: Verified responsive rendering across all 17 sections.
-- **Admin Authentication**: Verified credential validation via secure environment variables, session cookie issuance, and unauthorized route rejection.
-- **CRUD Workflows**: Tested Add, Edit, Delete, and Toggle Publish/Draft across collection items.
-- **AI Recruiter Chatbot**: Grounded strictly in published portfolio data; tested against questions regarding skills, education, projects, certifications, and contact information.
-- **Contact Form**: Tested server-side field validation, spam protection honeypot, and database recording.
-- **SEO & Meta**: Configured OpenGraph, Twitter card, canonical tags, and structured semantic HTML.
+| Command | Action |
+|---|---|
+| `npm run dev` | Start Next.js development server with Turbopack |
+| `npm run lint` | Run ESLint across the codebase |
+| `npm run build` | Build optimized production bundle |
+| `npm run start` | Start production server |
