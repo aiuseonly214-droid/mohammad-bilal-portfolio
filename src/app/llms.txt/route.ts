@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getProfile, getCollection } from '@/lib/db';
+import { getSiteUrl } from '@/lib/site';
 import {
   EducationRecord,
   TechnicalSkill,
+  SoftSkill,
   Project,
   Certification,
   Achievement,
   Experience,
+  CareerGoal,
   SocialLink,
   ResumeDocument
 } from '@/types/database';
@@ -14,16 +17,32 @@ import {
 export const revalidate = 0;
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
-  const profile = await getProfile();
-  const education = await getCollection<EducationRecord>('education', true);
-  const skills = await getCollection<TechnicalSkill>('technical_skills', true);
-  const projects = await getCollection<Project>('projects', true);
-  const certifications = await getCollection<Certification>('certifications', true);
-  const achievements = await getCollection<Achievement>('achievements', true);
-  const experiences = await getCollection<Experience>('experiences', true);
-  const socialLinks = await getCollection<SocialLink>('social_links', true);
-  const resumes = await getCollection<ResumeDocument>('resumes', true);
+  const siteUrl = getSiteUrl();
+  const [
+    profile,
+    education,
+    skills,
+    softSkills,
+    projects,
+    certifications,
+    achievements,
+    experiences,
+    careerGoals,
+    socialLinks,
+    resumes,
+  ] = await Promise.all([
+    getProfile(),
+    getCollection<EducationRecord>('education', true),
+    getCollection<TechnicalSkill>('technical_skills', true),
+    getCollection<SoftSkill>('soft_skills', true),
+    getCollection<Project>('projects', true),
+    getCollection<Certification>('certifications', true),
+    getCollection<Achievement>('achievements', true),
+    getCollection<Experience>('experiences', true),
+    getCollection<CareerGoal>('career_goals', true),
+    getCollection<SocialLink>('social_links', true),
+    getCollection<ResumeDocument>('resumes', true),
+  ]);
 
   const lines: string[] = [
     `# ${profile.full_name}`,
@@ -75,10 +94,21 @@ export async function GET() {
       (a) => `- **${a.title}** — ${a.awarding_organisation} (${a.date}): ${a.description}`
     ),
     ``,
-    `## Resumes (PDF)`,
-    ...resumes.map(
-      (r) => `- **${r.title}** (${r.target_role}): ${siteUrl}${r.file_url}`
+    `## Soft Skills & Strengths`,
+    ...softSkills.map(
+      (s) => `- **${s.title}:** ${s.description}${s.real_life_evidence ? ` (Evidence: ${s.real_life_evidence})` : ''}`
     ),
+    ``,
+    `## Career Goals & Target Roles`,
+    ...careerGoals.map(
+      (g) => `- **${g.title}** (${g.category}${g.target_timeline ? `, ${g.target_timeline}` : ''}): ${g.description || ''}`
+    ),
+    ``,
+    `## Resumes (PDF)`,
+    ...resumes.map((r) => {
+      const url = r.file_url.startsWith('http') ? r.file_url : `${siteUrl}${r.file_url}`;
+      return `- **${r.title}** (${r.target_role}): ${url}`;
+    }),
     ``,
     `## Official Links & Social Profiles`,
     ...socialLinks.map((s) => `- **${s.platform} (${s.custom_label}):** ${s.url}`),

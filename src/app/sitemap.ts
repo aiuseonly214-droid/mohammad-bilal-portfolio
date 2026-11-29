@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { getCollection } from '@/lib/db';
+import { getSiteUrl } from '@/lib/site';
 import { Project } from '@/types/database';
 
 export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const siteUrl = getSiteUrl();
   const projects = await getCollection<Project>('projects', true);
 
   const projectUrls: MetadataRoute.Sitemap = projects.map((project) => ({

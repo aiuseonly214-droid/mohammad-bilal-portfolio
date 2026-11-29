@@ -2,9 +2,9 @@ import React from 'react';
 import {
   getProfile,
   getWebsiteSettings,
-  getCollection,
-  getDashboardStats
+  getCollection
 } from '@/lib/db';
+import { getSiteUrl } from '@/lib/site';
 import {
   EducationRecord,
   TechnicalSkill,
@@ -42,26 +42,50 @@ import AiRecruiterChatbot from '@/components/ai/AiRecruiterChatbot';
 export const revalidate = 0; // Dynamic server-rendered with database content
 
 export default async function HomePage() {
-  const profile = await getProfile();
-  const settings = await getWebsiteSettings();
-  const stats = await getDashboardStats();
+  const [
+    profile,
+    settings,
+    education,
+    technicalSkills,
+    softSkills,
+    projects,
+    certifications,
+    achievements,
+    experiences,
+    research,
+    communication,
+    events,
+    gallery,
+    careerGoals,
+    resumes,
+    socialLinks,
+  ] = await Promise.all([
+    getProfile(),
+    getWebsiteSettings(),
+    getCollection<EducationRecord>('education', true),
+    getCollection<TechnicalSkill>('technical_skills', true),
+    getCollection<SoftSkill>('soft_skills', true),
+    getCollection<Project>('projects', true),
+    getCollection<Certification>('certifications', true),
+    getCollection<Achievement>('achievements', true),
+    getCollection<Experience>('experiences', true),
+    getCollection<ResearchPublication>('research_publications', true),
+    getCollection<CommunicationMilestone>('communication_journey', true),
+    getCollection<EventItem>('events', true),
+    getCollection<GalleryMedia>('gallery_media', true),
+    getCollection<CareerGoal>('career_goals', true),
+    getCollection<ResumeDocument>('resumes', true),
+    getCollection<SocialLink>('social_links', true),
+  ]);
 
-  const education = await getCollection<EducationRecord>('education', true);
-  const technicalSkills = await getCollection<TechnicalSkill>('technical_skills', true);
-  const softSkills = await getCollection<SoftSkill>('soft_skills', true);
-  const projects = await getCollection<Project>('projects', true);
-  const certifications = await getCollection<Certification>('certifications', true);
-  const achievements = await getCollection<Achievement>('achievements', true);
-  const experiences = await getCollection<Experience>('experiences', true);
-  const research = await getCollection<ResearchPublication>('research_publications', true);
-  const communication = await getCollection<CommunicationMilestone>('communication_journey', true);
-  const events = await getCollection<EventItem>('events', true);
-  const gallery = await getCollection<GalleryMedia>('gallery_media', true);
-  const careerGoals = await getCollection<CareerGoal>('career_goals', true);
-  const resumes = await getCollection<ResumeDocument>('resumes', true);
-  const socialLinks = await getCollection<SocialLink>('social_links', true);
+  const stats = {
+    publishedProjects: projects.length,
+    publishedCertifications: certifications.length,
+    totalEducation: education.length,
+    totalExperiences: experiences.length,
+  };
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const siteUrl = getSiteUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [

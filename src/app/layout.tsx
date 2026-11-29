@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { getProfile, getWebsiteSettings } from '@/lib/db';
+import { getSiteUrl } from '@/lib/site';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -14,9 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
-  const profile = await getProfile();
-  const settings = await getWebsiteSettings();
+  const siteUrl = getSiteUrl();
+  const [profile, settings] = await Promise.all([
+    getProfile(),
+    getWebsiteSettings(),
+  ]);
 
   const title = settings?.website_title || `${profile.full_name} — ${profile.headline}`;
   const description =

@@ -14,6 +14,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { getProjectBySlug, getProfile, getCollection } from '@/lib/db';
+import { getSiteUrl } from '@/lib/site';
 import { SocialLink, ResumeDocument } from '@/types/database';
 import Navbar from '@/components/public/Navbar';
 import Footer from '@/components/public/Footer';
@@ -27,9 +28,11 @@ interface ProjectPageProps {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
-  const profile = await getProfile();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const [project, profile] = await Promise.all([
+    getProjectBySlug(slug),
+    getProfile(),
+  ]);
+  const siteUrl = getSiteUrl();
 
   if (!project || !project.is_published) {
     return {

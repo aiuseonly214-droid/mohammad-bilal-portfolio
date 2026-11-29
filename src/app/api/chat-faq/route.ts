@@ -26,17 +26,30 @@ export async function POST(req: Request) {
 
     const trimmedQuestion = question.trim();
 
-    // 1. Fetch current verified published portfolio data
-    const profile = await getProfile();
-    const education = await getCollection<EducationRecord>('education', true);
-    const technicalSkills = await getCollection<TechnicalSkill>('technical_skills', true);
-    const softSkills = await getCollection<SoftSkill>('soft_skills', true);
-    const projects = await getCollection<Project>('projects', true);
-    const certifications = await getCollection<Certification>('certifications', true);
-    const experiences = await getCollection<Experience>('experiences', true);
-    const careerGoals = await getCollection<CareerGoal>('career_goals', true);
-    const resumes = await getCollection<ResumeDocument>('resumes', true);
-    const socialLinks = await getCollection<SocialLink>('social_links', true);
+    // 1. Fetch current verified published portfolio data in parallel
+    const [
+      profile,
+      education,
+      technicalSkills,
+      softSkills,
+      projects,
+      certifications,
+      experiences,
+      careerGoals,
+      resumes,
+      socialLinks,
+    ] = await Promise.all([
+      getProfile(),
+      getCollection<EducationRecord>('education', true),
+      getCollection<TechnicalSkill>('technical_skills', true),
+      getCollection<SoftSkill>('soft_skills', true),
+      getCollection<Project>('projects', true),
+      getCollection<Certification>('certifications', true),
+      getCollection<Experience>('experiences', true),
+      getCollection<CareerGoal>('career_goals', true),
+      getCollection<ResumeDocument>('resumes', true),
+      getCollection<SocialLink>('social_links', true),
+    ]);
 
     // Build structured context knowledge
     const knowledgeContext = `
