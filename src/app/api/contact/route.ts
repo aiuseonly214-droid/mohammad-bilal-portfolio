@@ -1,8 +1,43 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { addItem } from '@/lib/db';
 import { ContactMessage } from '@/types/database';
 
-export async function POST(req: Request) {
+// Simple in-memory rate limiter: max 3 submissions per IP per 10 minutes
+const rateLimitMap = new Map<string, { count: number; firstRequest: number }>();
+const RATE_LIMIT_MAX = 3;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+
+  if (!record || now - record.firstRequest > RATE_LIMIT_WINDOW_MS) {
+    rateLimitMap.set(ip, { count: 1, firstRequest: now });
+    return true; // allowed
+  }
+
+  if (record.count >= RATE_LIMIT_MAX) {
+    return false; // blocked
+  }
+
+  record.count += 1;
+  return true; // allowed
+}
+
+export async function POST(req: NextRequest) {
+  // Rate limiting
+  const ip =
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    req.headers.get('x-real-ip') ||
+    'unknown';
+
+  if (!checkRateLimit(ip)) {
+    return NextResponse.json(
+      { error: 'Too many submissions. Please wait 10 minutes before trying again.' },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await req.json();
     const { name, email, subject, message, honeypot } = body;

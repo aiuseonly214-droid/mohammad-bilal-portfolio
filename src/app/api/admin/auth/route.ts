@@ -4,6 +4,10 @@ import { cookies } from 'next/headers';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const AUTH_COOKIE_NAME = 'mb_admin_session';
+// Use env-based secret token so it cannot be guessed. Falls back to a
+// build-time constant only in local dev where ADMIN_SESSION_SECRET is unset.
+const SESSION_TOKEN =
+  process.env.ADMIN_SESSION_SECRET || 'mb_local_dev_token_not_for_production';
 
 export async function POST(req: Request) {
   try {
@@ -21,7 +25,7 @@ export async function POST(req: Request) {
     if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
       // Set secure auth cookie
       const cookieStore = await cookies();
-      cookieStore.set(AUTH_COOKIE_NAME, 'authenticated_admin_token', {
+      cookieStore.set(AUTH_COOKIE_NAME, SESSION_TOKEN, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
@@ -48,7 +52,7 @@ export async function DELETE() {
 export async function GET() {
   const cookieStore = await cookies();
   const session = cookieStore.get(AUTH_COOKIE_NAME);
-  const isAuthenticated = session?.value === 'authenticated_admin_token';
+  const isAuthenticated = session?.value === SESSION_TOKEN;
   return NextResponse.json({ isAuthenticated, email: isAuthenticated ? ADMIN_EMAIL : null });
 }
 

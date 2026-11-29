@@ -1,11 +1,28 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import fs from 'fs';
 import path from 'path';
 import { supabase, isSupabaseConfigured, getSupabaseServerClient } from '@/lib/supabase';
 import { addItem } from '@/lib/db';
 import { MediaAsset } from '@/types/database';
 
+const AUTH_COOKIE_NAME = 'mb_admin_session';
+const SESSION_TOKEN =
+  process.env.ADMIN_SESSION_SECRET || 'mb_local_dev_token_not_for_production';
+
+async function checkAdminAuth(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const session = cookieStore.get(AUTH_COOKIE_NAME);
+  return session?.value === SESSION_TOKEN;
+}
+
 export async function POST(req: Request) {
+  // ✅ Auth guard: only logged-in admin can upload files
+  const isAuth = await checkAdminAuth();
+  if (!isAuth) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;

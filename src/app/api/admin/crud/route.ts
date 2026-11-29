@@ -14,11 +14,13 @@ import {
 } from '@/lib/db';
 
 const AUTH_COOKIE_NAME = 'mb_admin_session';
+const SESSION_TOKEN =
+  process.env.ADMIN_SESSION_SECRET || 'mb_local_dev_token_not_for_production';
 
 async function checkAdminAuth(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(AUTH_COOKIE_NAME);
-  return session?.value === 'authenticated_admin_token';
+  return session?.value === SESSION_TOKEN;
 }
 
 function refreshCache() {
