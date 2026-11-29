@@ -144,6 +144,7 @@ export async function updateProfile(data: Partial<Profile>): Promise<Profile> {
         .select()
         .single();
       if (!error && updated) return updated as Profile;
+      if (error) console.error('Supabase updateProfile error:', error);
     }
   }
   const store = readLocalStore();
@@ -229,21 +230,33 @@ export async function addItem<T extends { id?: string }>(
   item: Omit<T, 'id' | 'created_at' | 'updated_at'> & { id?: string }
 ): Promise<T> {
   const now = new Date().toISOString();
+  const hasUpdatedAt = tableName !== 'contact_messages' && tableName !== 'media_assets';
+
+  if (isSupabaseConfigured) {
+    const sb = getSupabaseServerClient() || supabase;
+    if (sb) {
+      // Omit non-UUID string ids so Postgres gen_random_uuid() handles it
+      const supabasePayload: Record<string, unknown> = {
+        ...item,
+        created_at: now,
+        ...(hasUpdatedAt ? { updated_at: now } : {}),
+      };
+      if (!item.id) {
+        delete supabasePayload.id;
+      }
+      const { data, error } = await sb.from(tableName).insert(supabasePayload).select().single();
+      if (!error && data) return data as T;
+      if (error) console.error(`Supabase addItem (${tableName}) error:`, error);
+    }
+  }
+
   const newId = item.id || `${tableName.slice(0, 4)}-${Date.now()}`;
   const newItem = {
     ...item,
     id: newId,
     created_at: now,
-    updated_at: now
+    ...(hasUpdatedAt ? { updated_at: now } : {}),
   } as unknown as T;
-
-  if (isSupabaseConfigured) {
-    const sb = getSupabaseServerClient() || supabase;
-    if (sb) {
-      const { data, error } = await sb.from(tableName).insert(newItem).select().single();
-      if (!error && data) return data as T;
-    }
-  }
 
   const store = readLocalStore();
   const list = (store[tableName] as unknown as T[]) || [];

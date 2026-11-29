@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, getSupabaseServerClient } from '@/lib/supabase';
 import { addItem } from '@/lib/db';
 import { MediaAsset } from '@/types/database';
 
@@ -46,17 +46,20 @@ export async function POST(req: Request) {
     let fileUrl = '';
 
     // 1. If Supabase Storage is configured
-    if (isSupabaseConfigured && supabase) {
+    const sb = getSupabaseServerClient() || supabase;
+    if (isSupabaseConfigured && sb) {
       try {
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await sb.storage
           .from('portfolio-assets')
           .upload(fileName, buffer, {
             contentType: file.type,
             upsert: false
           });
 
-        if (!uploadError) {
-          const { data: publicData } = supabase.storage
+        if (uploadError) {
+          console.warn('Supabase storage upload error:', uploadError.message);
+        } else {
+          const { data: publicData } = sb.storage
             .from('portfolio-assets')
             .getPublicUrl(fileName);
           fileUrl = publicData.publicUrl;

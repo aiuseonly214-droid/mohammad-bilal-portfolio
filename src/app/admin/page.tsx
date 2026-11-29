@@ -777,8 +777,21 @@ export default function AdminDashboardPage() {
                             const res = await fetch('/api/upload', { method: 'POST', body: fd });
                             const data = await res.json();
                             if (res.ok && data.url) {
-                              setProfileData({ ...profileData, profile_photo_url: data.url });
-                              showToast('Profile photo uploaded successfully!');
+                              const updatedProfile = { ...profileData, profile_photo_url: data.url };
+                              setProfileData(updatedProfile);
+                              const saveRes = await fetch('/api/admin/crud', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  resource: 'profile',
+                                  item: { id: profileData.id, profile_photo_url: data.url }
+                                })
+                              });
+                              if (saveRes.ok) {
+                                showToast('Profile photo uploaded & saved!');
+                              } else {
+                                showToast('Photo uploaded! Click Save Profile to apply.', 'success');
+                              }
                             } else {
                               showToast(data.error || 'Upload failed', 'error');
                             }
