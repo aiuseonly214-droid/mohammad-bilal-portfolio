@@ -183,16 +183,27 @@ export default function HeroSection({
 
             {/* Right Column: Photo & Live Stats Cards */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-slate-200">
-                <Image
-                  src={profile.profile_photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'}
-                  alt={profile.full_name}
-                  fill
-                  sizes="(max-width: 640px) 256px, 320px"
-                  className="object-cover"
-                  unoptimized={profile.profile_photo_url?.startsWith('data:')}
-                  priority
-                />
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-gradient-to-br from-[#142B4A] to-[#203F66] flex items-center justify-center">
+                {profile.profile_photo_url ? (
+                  <Image
+                    src={profile.profile_photo_url}
+                    alt={profile.full_name}
+                    fill
+                    sizes="(max-width: 640px) 256px, 320px"
+                    className="object-cover"
+                    unoptimized={profile.profile_photo_url.startsWith('data:')}
+                    priority
+                  />
+                ) : (
+                  <span className="text-6xl font-extrabold text-white/90 tracking-tight select-none">
+                    {profile.full_name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#142B4A]/60 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 text-white text-left">
                   <p className="text-base font-bold tracking-tight">{profile.full_name}</p>

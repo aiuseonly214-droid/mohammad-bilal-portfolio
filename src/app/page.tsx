@@ -8,7 +8,6 @@ import { getSiteUrl } from '@/lib/site';
 import {
   EducationRecord,
   TechnicalSkill,
-  SoftSkill,
   Project,
   Certification,
   Achievement,
@@ -17,7 +16,6 @@ import {
   CommunicationMilestone,
   EventItem,
   GalleryMedia,
-  CareerGoal,
   ResumeDocument,
   SocialLink
 } from '@/types/database';
@@ -27,13 +25,11 @@ import HeroSection from '@/components/public/HeroSection';
 import AboutSection from '@/components/public/AboutSection';
 import AcademicSection from '@/components/public/AcademicSection';
 import SkillsSection from '@/components/public/SkillsSection';
-import SoftSkillsSection from '@/components/public/SoftSkillsSection';
 import ProjectsSection from '@/components/public/ProjectsSection';
 import CertificationsSection from '@/components/public/CertificationsSection';
 import AchievementsSection from '@/components/public/AchievementsSection';
 import ExperienceSection from '@/components/public/ExperienceSection';
 import ActivitiesHubSection from '@/components/public/ActivitiesHubSection';
-import CareerGoalsSection from '@/components/public/CareerGoalsSection';
 import ResumeSection from '@/components/public/ResumeSection';
 import ContactSection from '@/components/public/ContactSection';
 import Footer from '@/components/public/Footer';
@@ -47,7 +43,6 @@ export default async function HomePage() {
     settings,
     education,
     technicalSkills,
-    softSkills,
     projects,
     certifications,
     achievements,
@@ -56,7 +51,6 @@ export default async function HomePage() {
     communication,
     events,
     gallery,
-    careerGoals,
     resumes,
     socialLinks,
   ] = await Promise.all([
@@ -64,7 +58,6 @@ export default async function HomePage() {
     getWebsiteSettings(),
     getCollection<EducationRecord>('education', true),
     getCollection<TechnicalSkill>('technical_skills', true),
-    getCollection<SoftSkill>('soft_skills', true),
     getCollection<Project>('projects', true),
     getCollection<Certification>('certifications', true),
     getCollection<Achievement>('achievements', true),
@@ -73,7 +66,6 @@ export default async function HomePage() {
     getCollection<CommunicationMilestone>('communication_journey', true),
     getCollection<EventItem>('events', true),
     getCollection<GalleryMedia>('gallery_media', true),
-    getCollection<CareerGoal>('career_goals', true),
     getCollection<ResumeDocument>('resumes', true),
     getCollection<SocialLink>('social_links', true),
   ]);
@@ -183,16 +175,13 @@ export default async function HomePage() {
         {/* F. Certifications & Credentials */}
         <CertificationsSection certifications={certifications} />
 
-        {/* G. Behavioral Soft Skills & Evidence */}
-        <SoftSkillsSection softSkills={softSkills} />
-
-        {/* H. Achievements & Awards */}
+        {/* G. Achievements & Awards */}
         <AchievementsSection achievements={achievements} />
 
-        {/* I. Academic Background (Dual Timeline & Cards view) */}
+        {/* H. Academic Background (Dual Timeline & Cards view) */}
         <AcademicSection education={education} />
 
-        {/* J. Streamlined Activities Hub (Tabbed Speaking, Events, Research & Gallery) */}
+        {/* I. Streamlined Activities Hub (Tabbed Speaking, Events, Research & Gallery) */}
         <ActivitiesHubSection
           publications={research}
           communication={communication}
@@ -200,13 +189,10 @@ export default async function HomePage() {
           gallery={gallery}
         />
 
-        {/* K. Career Goals & Roadmap */}
-        <CareerGoalsSection goals={careerGoals} />
-
-        {/* L. Tailored ATS Resumes */}
+        {/* J. Tailored ATS Resumes */}
         <ResumeSection resumes={resumes} />
 
-        {/* M. Contact & Direct Communication Channels */}
+        {/* K. Contact & Direct Communication Channels */}
         <ContactSection profile={profile} socialLinks={socialLinks} />
       </main>
 

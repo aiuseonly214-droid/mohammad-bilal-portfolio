@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, FileDown, Lock, Sparkles } from 'lucide-react';
+import { Menu, X, FileDown, Sparkles } from 'lucide-react';
 import { SocialLink, ResumeDocument } from '@/types/database';
 import ResumeModal from '@/components/ui/ResumeModal';
 
@@ -99,14 +99,6 @@ export default function Navbar({ resumes = [] }: NavbarProps) {
                 <FileDown className="w-4 h-4" />
                 <span>Resume (PDF)</span>
               </button>
-
-              <Link
-                href="/admin"
-                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
-                title="Admin CMS Portal"
-              >
-                <Lock className="w-4 h-4" />
-              </Link>
             </div>
 
             {/* Mobile & Tablet Hamburger Button */}
@@ -162,14 +154,6 @@ export default function Navbar({ resumes = [] }: NavbarProps) {
                 <FileDown className="w-4 h-4" />
                 Download Resume (PDF)
               </button>
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md border border-slate-200"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                Admin Portal
-              </Link>
             </div>
           </div>
         )}

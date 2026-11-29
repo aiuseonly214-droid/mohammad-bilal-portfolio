@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { ArrowUp, Lock } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { Profile, SocialLink, WebsiteSettings } from '@/types/database';
 
 interface FooterProps {
@@ -75,16 +74,6 @@ export default function Footer({ profile, socialLinks, settings }: FooterProps) 
                   {link.custom_label} →
                 </a>
               ))}
-            </div>
-
-            <div className="pt-2">
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Admin CMS Portal</span>
-              </Link>
             </div>
           </div>
 
