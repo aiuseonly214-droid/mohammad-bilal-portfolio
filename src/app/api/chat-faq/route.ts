@@ -96,6 +96,7 @@ ${socialLinks.map(s => `- ${s.platform}: ${s.url}`).join('\n')}
 
     const rawKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, '');
     let fallbackReason: 'missing_api_key' | 'api_error' = rawKey ? 'api_error' : 'missing_api_key';
+    let fallbackDetail = rawKey ? '' : 'GEMINI_API_KEY is not set';
 
     if (rawKey) {
       const ai = new GoogleGenAI({ apiKey: rawKey });
@@ -136,12 +137,13 @@ STRICT RULES:
         } catch (geminiError) {
           console.warn(`Gemini model ${modelName} failed:`, geminiError);
           fallbackReason = 'api_error';
+          fallbackDetail = geminiError instanceof Error ? geminiError.message.slice(0, 200) : String(geminiError).slice(0, 200);
         }
       }
     }
 
     const replyWithFallback = (answer: string) =>
-      NextResponse.json({ answer, mode: 'fallback', fallbackReason });
+      NextResponse.json({ answer, mode: 'fallback', fallbackReason, fallbackDetail });
 
     // High quality intelligent fallback engine (strictly based on actual portfolio data)
     const qLower = trimmedQuestion.toLowerCase();
