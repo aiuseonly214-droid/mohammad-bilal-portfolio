@@ -94,12 +94,12 @@ VERIFIED CONTACT & SOCIAL LINKS:
 ${socialLinks.map(s => `- ${s.platform}: ${s.url}`).join('\n')}
 `;
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const rawKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, '');
+    let fallbackReason: 'missing_api_key' | 'api_error' = rawKey ? 'api_error' : 'missing_api_key';
 
-    if (apiKey) {
-      try {
-        const ai = new GoogleGenAI({ apiKey });
-        const systemInstruction = `
+    if (rawKey) {
+      const ai = new GoogleGenAI({ apiKey: rawKey });
+      const systemInstruction = `
 You are the official AI Recruiter Assistant and FAQ specialist for Mohammad Bilal's professional portfolio website.
 Your single responsibility is to answer recruiter, HR, and visitor inquiries strictly and accurately based on Mohammad Bilal's published portfolio records provided in the context below.
 
@@ -111,98 +111,105 @@ STRICT RULES:
 5. If asked how to hire or contact him, provide his verified email (${profile.email}) and active social links.
 `;
 
-        const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                { text: `Context Knowledge:\n${knowledgeContext}\n\nVisitor Question: ${trimmedQuestion}` }
-              ]
+      for (const modelName of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+        try {
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { text: `Context Knowledge:\n${knowledgeContext}\n\nVisitor Question: ${trimmedQuestion}` }
+                ]
+              }
+            ],
+            config: {
+              systemInstruction,
+              temperature: 0.2,
             }
-          ],
-          config: {
-            systemInstruction: systemInstruction,
-            temperature: 0.2,
-          }
-        });
+          });
 
-        const reply = response.text || '';
-        if (reply.trim()) {
-          return NextResponse.json({ answer: reply });
+          const reply = response.text || '';
+          if (reply.trim()) {
+            return NextResponse.json({ answer: reply, mode: 'gemini', model: modelName });
+          }
+        } catch (geminiError) {
+          console.warn(`Gemini model ${modelName} failed:`, geminiError);
+          fallbackReason = 'api_error';
         }
-      } catch (geminiError) {
-        console.warn('Gemini API call returned error, switching to verified portfolio fallback:', geminiError);
       }
     }
+
+    const replyWithFallback = (answer: string) =>
+      NextResponse.json({ answer, mode: 'fallback', fallbackReason });
 
     // High quality intelligent fallback engine (strictly based on actual portfolio data)
     const qLower = trimmedQuestion.toLowerCase();
 
     if (qLower.includes('skill') || qLower.includes('technical') || qLower.includes('tools') || qLower.includes('stack')) {
       const topSkills = technicalSkills.map(s => `**${s.skill_name}** (${s.proficiency_level})`).join(', ');
-      return NextResponse.json({
-        answer: `Mohammad Bilal's primary technical competencies include: ${topSkills}. His strongest areas are **SQL & Relational Databases** (${technicalSkills.find(s => s.skill_name.includes('SQL'))?.proficiency_percentage || 90}%), **Power BI & DAX**, and **Python Data Analytics**.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal's primary technical competencies include: ${topSkills}. His strongest areas are **SQL & Relational Databases** (${technicalSkills.find(s => s.skill_name.includes('SQL'))?.proficiency_percentage || 90}%), **Power BI & DAX**, and **Python Data Analytics**.`
+      );
     }
 
     if (qLower.includes('project') || qLower.includes('work') || qLower.includes('portfolio')) {
       const projList = projects.map(p => `• **${p.title}** (${p.category}): ${p.short_description}`).join('\n');
-      return NextResponse.json({
-        answer: `Mohammad Bilal has completed several high-impact data analytics projects:\n\n${projList}\n\nYou can explore interactive screenshots, GitHub repositories, and full case studies in the Projects section above.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal has completed several high-impact data analytics projects:\n\n${projList}\n\nYou can explore interactive screenshots, GitHub repositories, and full case studies in the Projects section above.`
+      );
     }
 
     if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('college') || qLower.includes('university') || qLower.includes('academic') || qLower.includes('qualification')) {
       const eduList = education.map(e => `• **${e.qualification}** from ${e.institution_name} (${e.start_year} - ${e.completion_year}) — **${e.grade_percentage_cgpa}**`).join('\n');
-      return NextResponse.json({
-        answer: `Here is Mohammad Bilal's verified academic background:\n\n${eduList}`
-      });
+      return replyWithFallback(
+        `Here is Mohammad Bilal's verified academic background:\n\n${eduList}`
+      );
     }
 
     if (qLower.includes('certif') || qLower.includes('credential') || qLower.includes('license')) {
       const certList = certifications.map(c => `• **${c.title}** by ${c.issuing_organisation} (${c.issue_date})`).join('\n');
-      return NextResponse.json({
-        answer: `Mohammad Bilal holds the following verified certifications:\n\n${certList}\n\nCredential IDs and verification links are available in the Certifications section.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal holds the following verified certifications:\n\n${certList}\n\nCredential IDs and verification links are available in the Certifications section.`
+      );
     }
 
     if (qLower.includes('experience') || qLower.includes('intern') || qLower.includes('job') || qLower.includes('employment')) {
       if (experiences.length > 0) {
         const expList = experiences.map(exp => `• **${exp.designation}** at ${exp.organisation} (${exp.employment_type}, ${exp.start_date} – ${exp.is_current ? 'Present' : exp.end_date}): ${exp.responsibilities.split('\n')[0]}`).join('\n');
-        return NextResponse.json({
-          answer: `Mohammad Bilal's professional experience:\n\n${expList}`
-        });
+        return replyWithFallback(
+          `Mohammad Bilal's professional experience:\n\n${expList}`
+        );
       }
-      return NextResponse.json({
-        answer: `Mohammad Bilal is actively seeking entry-level Data Analyst / Business Intelligence opportunities to apply his rigorous analytical and database skills.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal is actively seeking entry-level Data Analyst / Business Intelligence opportunities to apply his rigorous analytical and database skills.`
+      );
     }
 
     if (qLower.includes('contact') || qLower.includes('email') || qLower.includes('phone') || qLower.includes('hire') || qLower.includes('reach') || qLower.includes('whatsapp')) {
       const links = socialLinks.map(s => `[${s.custom_label}](${s.url})`).join(' | ');
-      return NextResponse.json({
-        answer: `You can reach Mohammad Bilal directly:\n\n• **Email:** [${profile.email}](mailto:${profile.email})\n• **Phone:** ${profile.phone || 'Available on request'}\n• **Links:** ${links}\n\nYou can also submit an inquiry using the Contact Form on this page.`
-      });
+      return replyWithFallback(
+        `You can reach Mohammad Bilal directly:\n\n• **Email:** [${profile.email}](mailto:${profile.email})\n• **Phone:** ${profile.phone || 'Available on request'}\n• **Links:** ${links}\n\nYou can also submit an inquiry using the Contact Form on this page.`
+      );
     }
 
     if (qLower.includes('resume') || qLower.includes('cv') || qLower.includes('download')) {
       const resumeTitles = resumes.map(r => `• **${r.title}** (${r.target_role})`).join('\n');
-      return NextResponse.json({
-        answer: `Mohammad Bilal provides tailored downloadable PDF resumes:\n\n${resumeTitles}\n\nYou can download them directly from the Resume section on this website.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal provides tailored downloadable PDF resumes:\n\n${resumeTitles}\n\nYou can download them directly from the Resume section on this website.`
+      );
     }
 
     if (qLower.includes('role') || qLower.includes('position') || qLower.includes('looking for') || qLower.includes('interest')) {
-      return NextResponse.json({
-        answer: `Mohammad Bilal is currently seeking roles as: **${profile.desired_roles.join('**, **')}**. He is excited about transforming data into strategic insights.`
-      });
+      return replyWithFallback(
+        `Mohammad Bilal is currently seeking roles as: **${profile.desired_roles.join('**, **')}**. He is excited about transforming data into strategic insights.`
+      );
     }
 
     // Default intelligent response
-    return NextResponse.json({
-      answer: `Hello! I am Mohammad Bilal's AI Portfolio Assistant. Mohammad is an ${profile.headline}. You can ask me about his technical skills (SQL, Python, Power BI), published projects, academic qualifications, certifications, or how to contact him directly.`
-    });
+    return replyWithFallback(
+      `Hello! I am Mohammad Bilal's AI Portfolio Assistant. Mohammad is an ${profile.headline}. You can ask me about his technical skills (SQL, Python, Power BI), published projects, academic qualifications, certifications, or how to contact him directly.`
+    );
   } catch (error) {
     console.error('FAQ route error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
