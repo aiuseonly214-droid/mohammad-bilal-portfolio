@@ -152,14 +152,21 @@ STRICT RULES:
     if (qLower.includes('skill') || qLower.includes('technical') || qLower.includes('tools') || qLower.includes('stack')) {
       const topSkills = technicalSkills.map(s => `**${s.skill_name}** (${s.proficiency_level})`).join(', ');
       return replyWithFallback(
-        `Mohammad Bilal's primary technical competencies include: ${topSkills}. His strongest areas are **SQL & Relational Databases** (${technicalSkills.find(s => s.skill_name.includes('SQL'))?.proficiency_percentage || 90}%), **Power BI & DAX**, and **Python Data Analytics**.`
+        topSkills
+          ? `Mohammad Bilal's primary technical competencies include: ${topSkills}.`
+          : `Technical skills will be updated soon on the portfolio.`
       );
     }
 
     if (qLower.includes('project') || qLower.includes('work') || qLower.includes('portfolio')) {
+      if (projects.length === 0) {
+        return replyWithFallback(
+          `Mohammad Bilal is currently updating his published project case studies. In the meantime, you can review his internships, certifications, and skills on this page or reach out directly at [${profile.email}](mailto:${profile.email}).`
+        );
+      }
       const projList = projects.map(p => `• **${p.title}** (${p.category}): ${p.short_description}`).join('\n');
       return replyWithFallback(
-        `Mohammad Bilal has completed several high-impact data analytics projects:\n\n${projList}\n\nYou can explore interactive screenshots, GitHub repositories, and full case studies in the Projects section above.`
+        `Mohammad Bilal has completed several data analytics projects:\n\n${projList}\n\nYou can explore full case studies in the Projects section above.`
       );
     }
 
@@ -171,6 +178,9 @@ STRICT RULES:
     }
 
     if (qLower.includes('certif') || qLower.includes('credential') || qLower.includes('license')) {
+      if (certifications.length === 0) {
+        return replyWithFallback(`No certifications are currently published on the portfolio.`);
+      }
       const certList = certifications.map(c => `• **${c.title}** by ${c.issuing_organisation} (${c.issue_date})`).join('\n');
       return replyWithFallback(
         `Mohammad Bilal holds the following verified certifications:\n\n${certList}\n\nCredential IDs and verification links are available in the Certifications section.`
@@ -197,6 +207,11 @@ STRICT RULES:
     }
 
     if (qLower.includes('resume') || qLower.includes('cv') || qLower.includes('download')) {
+      if (resumes.length === 0) {
+        return replyWithFallback(
+          `No downloadable resume PDF is currently uploaded. Please contact Mohammad Bilal directly at [${profile.email}](mailto:${profile.email}) to request his latest resume.`
+        );
+      }
       const resumeTitles = resumes.map(r => `• **${r.title}** (${r.target_role})`).join('\n');
       return replyWithFallback(
         `Mohammad Bilal provides tailored downloadable PDF resumes:\n\n${resumeTitles}\n\nYou can download them directly from the Resume section on this website.`

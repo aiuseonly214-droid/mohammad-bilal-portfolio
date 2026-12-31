@@ -31,7 +31,7 @@ export const initialProfile: Profile = {
   personal_strengths: 'Raw data analysis, report preparation, customer interaction, English-speaking & public speaking, and structured problem-solving.',
   learning_mindset: 'Actively improving technical analytics skills alongside communication, public speaking, and interpersonal abilities every day.',
   future_ambitions: 'To contribute, learn, and grow professionally as a Data Analyst, Business Analyst, or MIS Executive.',
-  profile_photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80',
+  profile_photo_url: '',
   email: 'khanbilal786092@gmail.com',
   phone: '+91 7721926290',
   location: 'Nashik, Maharashtra, India',

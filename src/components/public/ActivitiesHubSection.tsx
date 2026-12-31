@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Mic,
@@ -34,9 +34,30 @@ export default function ActivitiesHubSection({
   events,
   gallery,
 }: ActivitiesHubProps) {
-  const [activeTab, setActiveTab] = useState<'speaking' | 'events' | 'research' | 'gallery'>('speaking');
+  const availableTabs: Array<'speaking' | 'events' | 'research' | 'gallery'> = [
+    ...(communication.length > 0 ? ['speaking' as const] : []),
+    ...(events.length > 0 ? ['events' as const] : []),
+    ...(publications.length > 0 ? ['research' as const] : []),
+    ...(gallery.length > 0 ? ['gallery' as const] : []),
+  ];
+
+  const [activeTab, setActiveTab] = useState<'speaking' | 'events' | 'research' | 'gallery'>(
+    availableTabs[0] || 'speaking'
+  );
   const [expandedResearchId, setExpandedResearchId] = useState<string | null>(null);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryMedia | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedGalleryItem(null);
+    };
+    if (selectedGalleryItem) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedGalleryItem]);
+
+  if (availableTabs.length === 0) return null;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -67,56 +88,70 @@ export default function ActivitiesHubSection({
             A cohesive record of technical workshops, English communication growth, academic research, and gallery highlights.
           </p>
 
-          {/* Tab Switcher Pills */}
-          <div className="mt-8 flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200 overflow-x-auto no-scrollbar gap-1 max-w-full justify-start sm:justify-center">
-            <button
-              onClick={() => setActiveTab('speaking')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                activeTab === 'speaking'
-                  ? 'bg-white text-[#142B4A] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Mic className="w-3.5 h-3.5 text-[#3478C9]" />
-              <span>Speaking & Growth ({communication.length})</span>
-            </button>
+          {/* Tab Switcher Pills — only show tabs that have content */}
+          {availableTabs.length > 1 && (
+            <div className="mt-8 flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200 overflow-x-auto no-scrollbar gap-1 max-w-full justify-start sm:justify-center">
+              {communication.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('speaking')}
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    activeTab === 'speaking'
+                      ? 'bg-white text-[#142B4A] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Mic className="w-3.5 h-3.5 text-[#3478C9]" />
+                  <span>Speaking & Growth ({communication.length})</span>
+                </button>
+              )}
 
-            <button
-              onClick={() => setActiveTab('events')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                activeTab === 'events'
-                  ? 'bg-white text-[#142B4A] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 text-amber-500" />
-              <span>Workshops & Events ({events.length})</span>
-            </button>
+              {events.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('events')}
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    activeTab === 'events'
+                      ? 'bg-white text-[#142B4A] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Workshops & Events ({events.length})</span>
+                </button>
+              )}
 
-            <button
-              onClick={() => setActiveTab('research')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                activeTab === 'research'
-                  ? 'bg-white text-[#142B4A] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Research Papers ({publications.length})</span>
-            </button>
+              {publications.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('research')}
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    activeTab === 'research'
+                      ? 'bg-white text-[#142B4A] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Research Papers ({publications.length})</span>
+                </button>
+              )}
 
-            <button
-              onClick={() => setActiveTab('gallery')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                activeTab === 'gallery'
-                  ? 'bg-white text-[#142B4A] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
-              <span>Gallery ({gallery.length})</span>
-            </button>
-          </div>
+              {gallery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('gallery')}
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    activeTab === 'gallery'
+                      ? 'bg-white text-[#142B4A] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
+                  <span>Gallery ({gallery.length})</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* TAB 1: COMMUNICATION & SPEAKING JOURNEY */}
@@ -336,7 +371,12 @@ export default function ActivitiesHubSection({
 
       {/* Lightbox Modal */}
       {selectedGalleryItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedGalleryItem(null);
+          }}
+        >
           <div className="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
             <button
               onClick={() => setSelectedGalleryItem(null)}

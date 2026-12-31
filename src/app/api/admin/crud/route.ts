@@ -12,6 +12,76 @@ import {
   deleteItem,
   getDashboardStats
 } from '@/lib/db';
+import { normalizeSocialUrl, getIconForPlatform } from '@/lib/url';
+
+const TABLE_ALLOWED_FIELDS: Record<string, Set<string>> = {
+  education: new Set(['qualification', 'institution_name', 'course_stream', 'board_university', 'start_year', 'completion_year', 'grade_percentage_cgpa', 'location', 'description', 'supporting_document_url', 'institution_logo_url', 'display_order', 'is_published']),
+  technical_skills: new Set(['skill_name', 'category', 'proficiency_level', 'proficiency_percentage', 'duration_experience', 'description', 'related_project_title', 'display_order', 'is_published']),
+  soft_skills: new Set(['title', 'description', 'real_life_evidence', 'associated_achievement', 'image_url', 'display_order', 'is_published']),
+  projects: new Set(['slug', 'title', 'short_description', 'detailed_description', 'category', 'problem_statement', 'objectives', 'technologies_used', 'tools_frameworks', 'key_features', 'thumbnail_url', 'screenshots', 'github_url', 'live_demo_url', 'start_date', 'completion_date', 'status', 'key_learnings', 'future_improvements', 'documentation_url', 'display_order', 'is_featured', 'is_published']),
+  certifications: new Set(['title', 'issuing_organisation', 'issue_date', 'expiry_date', 'credential_id', 'verification_url', 'certificate_pdf_url', 'certificate_image_url', 'description', 'category', 'display_order', 'is_featured', 'is_published']),
+  achievements: new Set(['title', 'category', 'awarding_organisation', 'event_name', 'date', 'description', 'recognition_details', 'photo_url', 'document_url', 'display_order', 'is_published']),
+  experiences: new Set(['organisation', 'designation', 'employment_type', 'start_date', 'end_date', 'is_current', 'responsibilities', 'skills_developed', 'major_contributions', 'supporting_certificate_url', 'organisation_logo_url', 'related_photos', 'display_order', 'is_published']),
+  research_publications: new Set(['title', 'abstract', 'research_area', 'authors', 'publication_or_conference', 'submission_status', 'publication_date', 'doi_or_url', 'paper_pdf_url', 'supporting_images', 'description', 'display_order', 'is_published']),
+  communication_journey: new Set(['milestone_title', 'milestone_type', 'event_name', 'date', 'description', 'key_learning', 'media_url', 'media_type', 'display_order', 'is_published']),
+  events: new Set(['title', 'category', 'organisation', 'date', 'venue', 'description', 'participation_type', 'photo_urls', 'video_url', 'supporting_doc_url', 'display_order', 'is_published']),
+  gallery_media: new Set(['title', 'media_type', 'media_url', 'thumbnail_url', 'event_category', 'caption', 'description', 'upload_date', 'is_featured', 'display_order', 'is_published']),
+  career_goals: new Set(['category', 'title', 'description', 'target_timeline', 'display_order', 'is_published']),
+  resumes: new Set(['title', 'target_role', 'description', 'file_url', 'file_size', 'upload_date', 'is_active', 'is_featured', 'display_order', 'is_published']),
+  social_links: new Set(['platform', 'custom_label', 'url', 'icon', 'display_order', 'is_active']),
+  contact_messages: new Set(['is_read']),
+};
+
+function sanitizeRecord(resource: string, payload: Record<string, unknown>, isCreate: boolean): Record<string, unknown> {
+  const allowed = TABLE_ALLOWED_FIELDS[resource];
+  const result: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (allowed && !allowed.has(key)) continue;
+    if (value === undefined) continue;
+    result[key] = value;
+  }
+
+  if (resource === 'social_links') {
+    const platform = typeof result.platform === 'string' ? result.platform.trim() : undefined;
+    if (platform !== undefined) {
+      result.platform = platform;
+    }
+    if (typeof result.custom_label === 'string') {
+      result.custom_label = result.custom_label.trim();
+    }
+    if (typeof result.url === 'string') {
+      const normalized = normalizeSocialUrl(result.url, platform);
+      if (!normalized && isCreate) {
+        throw new Error('Please enter a valid link URL.');
+      }
+      if (normalized) {
+        result.url = normalized;
+      }
+    }
+    if (platform && !result.icon) {
+      result.icon = getIconForPlatform(platform);
+    }
+    if (isCreate && result.is_active === undefined) {
+      result.is_active = true;
+    }
+  }
+
+  if (resource === 'projects') {
+    if (typeof result.github_url === 'string' && result.github_url.trim()) {
+      result.github_url = normalizeSocialUrl(result.github_url, 'github');
+    }
+    if (typeof result.live_demo_url === 'string' && result.live_demo_url.trim()) {
+      result.live_demo_url = normalizeSocialUrl(result.live_demo_url);
+    }
+  }
+
+  if (resource === 'certifications' && typeof result.verification_url === 'string' && result.verification_url.trim()) {
+    result.verification_url = normalizeSocialUrl(result.verification_url);
+  }
+
+  return result;
+}
 
 function refreshCache() {
   try {
@@ -87,12 +157,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ data: updated });
     }
 
-    const created = await addItem(resource, item);
+    const sanitized = sanitizeRecord(resource, item as Record<string, unknown>, true);
+    const created = await addItem(resource, sanitized);
     refreshCache();
     return NextResponse.json({ data: created });
   } catch (error) {
     console.error('Admin POST error:', error);
-    return NextResponse.json({ error: 'Failed to create item' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Failed to create item';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
 
@@ -126,7 +198,8 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'ID is required for collection updates' }, { status: 400 });
     }
 
-    const updated = await updateItem(resource, id, updates);
+    const sanitized = sanitizeRecord(resource, updates as Record<string, unknown>, false);
+    const updated = await updateItem(resource, id, sanitized);
     if (!updated) {
       return NextResponse.json({ error: 'Item not found' }, { status: 404 });
     }
@@ -135,7 +208,8 @@ export async function PUT(req: Request) {
     return NextResponse.json({ data: updated });
   } catch (error) {
     console.error('Admin PUT error:', error);
-    return NextResponse.json({ error: 'Failed to update item' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Failed to update item';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
 

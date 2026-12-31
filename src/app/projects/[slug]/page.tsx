@@ -67,7 +67,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const profile = await getProfile();
   const socialLinks = await getCollection<SocialLink>('social_links', true);
   const resumes = await getCollection<ResumeDocument>('resumes', true);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mohammad-bilal-portfolio.vercel.app';
+  const siteUrl = getSiteUrl();
 
   const projectJsonLd = {
     '@context': 'https://schema.org',
@@ -326,14 +326,25 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
               {/* Author / Owner Card */}
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs text-center">
-                <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 relative bg-slate-200">
-                  <Image
-                    src={profile.profile_photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80'}
-                    alt={profile.full_name}
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
+                <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-3 relative bg-[#142B4A] flex items-center justify-center">
+                  {profile.profile_photo_url ? (
+                    <Image
+                      src={profile.profile_photo_url}
+                      alt={profile.full_name}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-extrabold text-white">
+                      {profile.full_name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+                  )}
                 </div>
                 <h4 className="font-bold text-[#142B4A] text-sm">{profile.full_name}</h4>
                 <p className="text-xs text-slate-500 mt-0.5">{profile.headline}</p>

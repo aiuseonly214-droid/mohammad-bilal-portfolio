@@ -2,6 +2,39 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, X, Send, Bot, RefreshCw } from 'lucide-react';
+import { getSafeHref, isExternalHttpUrl } from '@/lib/url';
+
+function renderChatText(text: string): React.ReactNode {
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g;
+  const parts = text.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, rawUrl] = linkMatch;
+      const href = getSafeHref(rawUrl);
+      const external = isExternalHttpUrl(href);
+      return (
+        <a
+          key={idx}
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          className="underline font-semibold text-[#3478C9] hover:text-[#142B4A]"
+        >
+          {label}
+        </a>
+      );
+    }
+
+    const boldMatch = part.match(/^\*\*([^*]+)\*\*$/);
+    if (boldMatch) {
+      return <strong key={idx} className="font-bold">{boldMatch[1]}</strong>;
+    }
+
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
 
 interface Message {
   id: string;
@@ -45,11 +78,18 @@ export default function AiRecruiterChatbot() {
     }
   }, [messages, isOpen]);
 
-  // Listen for global open event from Navbar or Hero
+  // Listen for global open event from Navbar or Hero & Escape to close
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
     window.addEventListener('open-ai-faq', handleOpen);
-    return () => window.removeEventListener('open-ai-faq', handleOpen);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('open-ai-faq', handleOpen);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleSend = async (questionText?: string) => {
@@ -125,7 +165,11 @@ export default function AiRecruiterChatbot() {
 
       {/* Floating Chat Modal */}
       {isOpen && (
-        <div className="fixed sm:static bottom-0 right-0 left-0 sm:left-auto w-full sm:w-[400px] md:w-[420px] h-[85vh] sm:h-[540px] max-h-[600px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div
+          role="dialog"
+          aria-label="AI Recruiter FAQ Assistant"
+          className="fixed sm:static bottom-0 right-0 left-0 sm:left-auto w-full sm:w-[400px] md:w-[420px] h-[85dvh] sm:h-[540px] max-h-[600px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
+        >
           
           {/* Header */}
           <div className="bg-[#142B4A] text-white p-4 flex items-center justify-between shadow-xs">
@@ -145,8 +189,10 @@ export default function AiRecruiterChatbot() {
             </div>
 
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Close AI assistant"
+              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -172,7 +218,7 @@ export default function AiRecruiterChatbot() {
                       : 'bg-white text-slate-800 border border-slate-200 rounded-tl-xs whitespace-pre-line'
                   }`}
                 >
-                  <p>{msg.text}</p>
+                  <p>{msg.sender === 'ai' ? renderChatText(msg.text) : msg.text}</p>
                   <span
                     className={`block text-[10px] mt-1.5 ${
                       msg.sender === 'user' ? 'text-slate-300 text-right' : 'text-slate-400'
@@ -235,16 +281,18 @@ export default function AiRecruiterChatbot() {
             >
               <input
                 type="text"
+                aria-label="Ask a question about Mohammad Bilal"
                 placeholder="Ask about skills, projects, qualifications..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isLoading}
-                className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#3478C9] bg-[#F8FAFC]"
+                className="flex-1 px-3.5 py-2.5 text-base sm:text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#3478C9] bg-[#F8FAFC]"
               />
               <button
                 type="submit"
+                aria-label="Send question"
                 disabled={!input.trim() || isLoading}
-                className="p-2 rounded-xl bg-[#142B4A] text-white hover:bg-[#203F66] disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl bg-[#142B4A] text-white hover:bg-[#203F66] disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>

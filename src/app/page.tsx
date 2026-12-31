@@ -77,6 +77,17 @@ export default async function HomePage() {
     totalExperiences: experiences.length,
   };
 
+  const visibleSections = {
+    projects: projects.length > 0,
+    experience: experiences.length > 0,
+    skills: technicalSkills.length > 0,
+    certifications: certifications.length > 0,
+    achievements: achievements.length > 0,
+    academics: education.length > 0,
+    activities: communication.length > 0 || events.length > 0 || research.length > 0 || gallery.length > 0,
+    resumes: resumes.length > 0,
+  };
+
   const siteUrl = getSiteUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -144,6 +155,7 @@ export default async function HomePage() {
       <Navbar
         socialLinks={socialLinks}
         resumes={resumes}
+        visibleSections={visibleSections}
       />
 
       <main className="flex-grow">
@@ -201,6 +213,7 @@ export default async function HomePage() {
         profile={profile}
         socialLinks={socialLinks}
         settings={settings}
+        visibleSections={visibleSections}
       />
 
       {/* N. Dedicated AI Recruiter FAQ Assistant */}

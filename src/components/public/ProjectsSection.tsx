@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Project } from '@/types/database';
 import { GithubIcon } from '@/components/ui/BrandIcons';
+import { getSafeHref } from '@/lib/url';
 
 interface ProjectsSectionProps {
   projects: Project[];
@@ -40,16 +41,12 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
   });
 
   const getImpactBadge = (project: Project) => {
-    if (project.slug.includes('ecommerce')) {
-      return 'Multi-Year Retail KPI Tracking & Star Schema';
+    if (project.objectives) {
+      return project.objectives.length > 52
+        ? `${project.objectives.slice(0, 49).trim()}...`
+        : project.objectives;
     }
-    if (project.slug.includes('fraud')) {
-      return 'Processed 200,000+ Records with SMOTE';
-    }
-    if (project.slug.includes('hospital')) {
-      return 'Reduced Reporting Latency by 68%';
-    }
-    return project.objectives ? project.objectives.slice(0, 45) + '...' : 'Data Analytics Pipeline';
+    return project.status || 'Completed Project';
   };
 
   return (
@@ -179,7 +176,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                   <div className="flex items-center gap-2">
                     {project.github_url && (
                       <a
-                        href={project.github_url}
+                        href={getSafeHref(project.github_url, 'github')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#142B4A] hover:bg-slate-100 transition-colors shadow-2xs"
@@ -190,7 +187,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                     )}
                     {project.live_demo_url && (
                       <a
-                        href={project.live_demo_url}
+                        href={getSafeHref(project.live_demo_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 rounded-lg bg-blue-50 text-[#3478C9] hover:bg-blue-100 transition-colors shadow-2xs"
@@ -217,7 +214,12 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
 
       {/* Quick Preview Modal */}
       {previewProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewProject(null);
+          }}
+        >
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl">
             <button
               onClick={() => setPreviewProject(null)}

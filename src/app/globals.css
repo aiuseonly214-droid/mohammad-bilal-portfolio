@@ -12,6 +12,11 @@
   --border-subtle: #E2E8F0;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -43,17 +48,6 @@ body {
   background: #94A3B8;
 }
 
-/* Glass & Card Utilities */
-.glass-nav {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-}
-
-.navy-gradient {
-  background: linear-gradient(135deg, #142B4A 0%, #203F66 100%);
-}
-
 .card-hover {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -61,4 +55,13 @@ body {
 .card-hover:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px -10px rgba(20, 43, 74, 0.12), 0 4px 6px -2px rgba(20, 43, 74, 0.04);
+}
+
+/* Hide scrollbars cleanly for horizontal pill rows on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

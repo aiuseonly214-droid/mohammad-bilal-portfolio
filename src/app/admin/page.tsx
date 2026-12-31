@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { normalizeSocialUrl, getSafeHref, getIconForPlatform, isExternalHttpUrl } from '@/lib/url';
 import {
   Lock,
   LogOut,
@@ -66,6 +67,20 @@ export default function AdminDashboardPage() {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
+
+  // Close open modals on Escape key
+  useEffect(() => {
+    if (!isModalOpen && !deleteConfirmId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsModalOpen(false);
+        setEditingItem(null);
+        setDeleteConfirmId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen, deleteConfirmId]);
 
   // Check auth session
   useEffect(() => {
@@ -188,6 +203,9 @@ export default function AdminDashboardPage() {
             ? `Link ${newValue ? 'activated' : 'deactivated'}`
             : `Content ${newValue ? 'published to live site' : 'moved to drafts'}`
         );
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || 'Failed to update status', 'error');
       }
     } catch {
       showToast('Failed to update status', 'error');
@@ -205,6 +223,9 @@ export default function AdminDashboardPage() {
         setCollectionData((prev) => prev.filter((i) => i.id !== id));
         setDeleteConfirmId(null);
         showToast('Record deleted successfully');
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || 'Failed to delete record', 'error');
       }
     } catch {
       showToast('Failed to delete record', 'error');
@@ -479,7 +500,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Nav Items */}
-          <nav className={`${mobileSidebarOpen ? 'block' : 'hidden'} md:block p-3 space-y-1 max-h-[60vh] md:max-h-[calc(100vh-160px)] overflow-y-auto`}>
+          <nav className={`${mobileSidebarOpen ? 'block' : 'hidden'} md:block p-3 space-y-1 max-h-[65dvh] md:max-h-[calc(100vh-160px)] overflow-y-auto`}>
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -502,11 +523,18 @@ export default function AdminDashboardPage() {
                 </button>
               );
             })}
+            <button
+              onClick={handleLogout}
+              className="md:hidden w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-rose-900/60 text-slate-300 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out Admin</span>
+            </button>
           </nav>
         </div>
 
         {/* Footer Logout */}
-        <div className="p-4 border-t border-slate-800">
+        <div className="hidden md:block p-4 border-t border-slate-800">
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-rose-900/60 text-slate-300 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
@@ -518,7 +546,7 @@ export default function AdminDashboardPage() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-6 sm:p-10 overflow-y-auto max-h-screen">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 md:overflow-y-auto md:max-h-screen min-w-0">
         
         {/* Top Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
@@ -1040,7 +1068,12 @@ export default function AdminDashboardPage() {
                         return (
                           <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                             <td className="py-3.5 px-4 font-semibold text-[#142B4A]">
-                              {titleText}
+                              <div>{titleText}</div>
+                              {isSocial && item.url && (
+                                <div className="text-[11px] font-normal text-slate-400 truncate max-w-[200px] sm:max-w-xs mt-0.5">
+                                  {item.url}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3.5 px-4 text-slate-500 font-medium">
                               {subText}
@@ -1054,27 +1087,41 @@ export default function AdminDashboardPage() {
                                     : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
                                 }`}
                               >
-                                {isLive ? 'Published' : 'Draft'}
+                                {isSocial ? (isLive ? 'Active' : 'Hidden') : (isLive ? 'Published' : 'Draft')}
                               </button>
                             </td>
                             <td className="py-3.5 px-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
+                              <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+                                {isSocial && item.url && (
+                                  <a
+                                    href={getSafeHref(item.url, item.platform)}
+                                    target={isExternalHttpUrl(item.url) ? '_blank' : undefined}
+                                    rel={isExternalHttpUrl(item.url) ? 'noopener noreferrer' : undefined}
+                                    className="p-2 text-slate-500 hover:text-[#3478C9] rounded-md hover:bg-slate-100"
+                                    title="Test Open Link"
+                                    aria-label={`Open ${titleText}`}
+                                  >
+                                    <ExternalLink className="w-4 h-4" />
+                                  </a>
+                                )}
                                 <button
                                   onClick={() => {
                                     setEditingItem(item);
                                     setIsModalOpen(true);
                                   }}
-                                  className="p-1.5 text-slate-500 hover:text-[#3478C9] rounded-md hover:bg-slate-100 cursor-pointer"
+                                  className="p-2 text-slate-500 hover:text-[#3478C9] rounded-md hover:bg-slate-100 cursor-pointer"
                                   title="Edit Record"
+                                  aria-label={`Edit ${titleText}`}
                                 >
-                                  <Edit3 className="w-3.5 h-3.5" />
+                                  <Edit3 className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => setDeleteConfirmId(item.id)}
-                                  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-md hover:bg-slate-100 cursor-pointer"
+                                  className="p-2 text-slate-400 hover:text-rose-600 rounded-md hover:bg-slate-100 cursor-pointer"
                                   title="Delete Record"
+                                  aria-label={`Delete ${titleText}`}
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             </td>
@@ -1092,24 +1139,164 @@ export default function AdminDashboardPage() {
 
       {/* Generic Item Modal (Add / Edit) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsModalOpen(false);
+              setEditingItem(null);
+            }
+          }}
+        >
+          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-8 relative shadow-2xl">
             <button
+              type="button"
               onClick={() => {
                 setIsModalOpen(false);
                 setEditingItem(null);
               }}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              aria-label="Close modal"
+              className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-xl font-bold text-[#142B4A] mb-4">
+            <h3 className="text-xl font-bold text-[#142B4A] mb-4 pr-8">
               {editingItem ? 'Edit Content Record' : 'Add New Record'}
             </h3>
 
-            {/* Dynamic Universal Content Form */}
+            {/* Dedicated schema-safe form for Social Links (fixes LinkedIn save error) */}
+            {activeTab === 'social_links' ? (
+              <form
+                key={editingItem?.id || 'new-social'}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  const platform = String(fd.get('platform') || 'LinkedIn').trim();
+                  const custom_label = String(fd.get('custom_label') || '').trim();
+                  const rawUrl = String(fd.get('url') || '').trim();
+                  const is_active = fd.get('is_active') === 'true';
+
+                  let normalizedUrl = '';
+                  try {
+                    normalizedUrl = normalizeSocialUrl(rawUrl, platform);
+                    if (!normalizedUrl) {
+                      throw new Error('Please enter a valid profile URL.');
+                    }
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'Invalid URL format', 'error');
+                    return;
+                  }
+
+                  const payload: Record<string, unknown> = {
+                    platform,
+                    custom_label: custom_label || `${platform} Profile`,
+                    url: normalizedUrl,
+                    icon: getIconForPlatform(platform),
+                    is_active,
+                  };
+                  if (!editingItem) {
+                    payload.display_order = collectionData.length + 1;
+                  }
+                  handleSaveItem(payload);
+                }}
+                className="space-y-4 text-xs"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="social_platform" className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      Platform *
+                    </label>
+                    <select
+                      id="social_platform"
+                      name="platform"
+                      defaultValue={editingItem?.platform || 'LinkedIn'}
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    >
+                      <option value="LinkedIn">LinkedIn</option>
+                      <option value="GitHub">GitHub</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="Email">Email</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="YouTube">YouTube</option>
+                      <option value="X">X (Twitter)</option>
+                      <option value="Custom">Custom Website</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="social_label" className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      Display Label *
+                    </label>
+                    <input
+                      id="social_label"
+                      type="text"
+                      name="custom_label"
+                      required
+                      defaultValue={editingItem?.custom_label || ''}
+                      placeholder="e.g. LinkedIn Profile"
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="social_url" className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                    Profile URL / Email / Phone *
+                  </label>
+                  <input
+                    id="social_url"
+                    type="text"
+                    name="url"
+                    required
+                    defaultValue={editingItem?.url || ''}
+                    placeholder="https://www.linkedin.com/in/your-profile"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                    You can paste a full link (https://www.linkedin.com/in/...), linkedin.com/in/..., an email address, or a WhatsApp number — we format it automatically.
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="social_status" className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                    Visibility Status
+                  </label>
+                  <select
+                    id="social_status"
+                    name="is_active"
+                    defaultValue={editingItem?.is_active !== false ? 'true' : 'false'}
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                  >
+                    <option value="true">Active (Visible on Live Portfolio)</option>
+                    <option value="false">Hidden (Saved in CMS only)</option>
+                  </select>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setEditingItem(null);
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="px-6 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203F66] text-white font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {loading ? 'Saving...' : 'Save Link'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+            /* Dynamic Universal Content Form for other collections */
             <form
+              key={editingItem?.id || activeTab}
               onSubmit={(e) => {
                 e.preventDefault();
                 const formEl = e.currentTarget;
@@ -1135,10 +1322,19 @@ export default function AdminDashboardPage() {
                 }
 
                 if (!editingItem) {
-                  updates.is_published = true;
+                  updates.is_published = updates.is_published ?? true;
                   updates.display_order = collectionData.length + 1;
-                  if (activeTab === 'resumes' || activeTab === 'social_links') {
+                  if (activeTab === 'resumes') {
                     updates.is_active = true;
+                    updates.upload_date = new Date().toISOString().slice(0, 10);
+                  }
+                  if (activeTab === 'gallery_media') {
+                    updates.upload_date = new Date().toISOString().slice(0, 10);
+                    updates.media_type = updates.media_type || 'image';
+                  }
+                  if (activeTab === 'experiences') {
+                    updates.employment_type = updates.employment_type || 'Internship';
+                    updates.start_date = updates.start_date || '';
                   }
                 }
 
@@ -1148,77 +1344,161 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Title / Skill / Qualification *
+                  {activeTab === 'technical_skills' ? 'Skill Name *' : activeTab === 'education' ? 'Qualification / Degree *' : activeTab === 'experiences' ? 'Organisation *' : activeTab === 'communication_journey' ? 'Milestone Title *' : 'Title *'}
                 </label>
                 <input
                   type="text"
-                  name={activeTab === 'technical_skills' ? 'skill_name' : activeTab === 'education' ? 'qualification' : activeTab === 'social_links' ? 'custom_label' : 'title'}
+                  name={
+                    activeTab === 'technical_skills' ? 'skill_name'
+                    : activeTab === 'education' ? 'qualification'
+                    : activeTab === 'experiences' ? 'organisation'
+                    : activeTab === 'communication_journey' ? 'milestone_title'
+                    : 'title'
+                  }
                   required
                   defaultValue={
                     editingItem?.title ||
                     editingItem?.skill_name ||
                     editingItem?.qualification ||
-                    editingItem?.custom_label ||
+                    editingItem?.organisation ||
+                    editingItem?.milestone_title ||
                     ''
                   }
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
-                    Category / Stream / Role
+                    {activeTab === 'education' ? 'Institution Name'
+                      : activeTab === 'experiences' ? 'Designation / Role'
+                      : activeTab === 'resumes' ? 'Target Role'
+                      : activeTab === 'gallery_media' ? 'Event Category'
+                      : activeTab === 'communication_journey' ? 'Milestone Type'
+                      : activeTab === 'research_publications' ? 'Publication / Conference'
+                      : activeTab === 'soft_skills' ? 'Associated Achievement'
+                      : 'Category'}
                   </label>
                   <input
                     type="text"
-                    name={activeTab === 'education' ? 'institution_name' : activeTab === 'experiences' ? 'organisation' : activeTab === 'social_links' ? 'platform' : activeTab === 'resumes' ? 'target_role' : 'category'}
+                    name={
+                      activeTab === 'education' ? 'institution_name'
+                      : activeTab === 'experiences' ? 'designation'
+                      : activeTab === 'resumes' ? 'target_role'
+                      : activeTab === 'gallery_media' ? 'event_category'
+                      : activeTab === 'communication_journey' ? 'milestone_type'
+                      : activeTab === 'research_publications' ? 'publication_or_conference'
+                      : activeTab === 'soft_skills' ? 'associated_achievement'
+                      : 'category'
+                    }
                     defaultValue={
                       editingItem?.category ||
                       editingItem?.institution_name ||
-                      editingItem?.organisation ||
-                      editingItem?.platform ||
+                      editingItem?.designation ||
                       editingItem?.target_role ||
+                      editingItem?.event_category ||
+                      editingItem?.milestone_type ||
+                      editingItem?.publication_or_conference ||
+                      editingItem?.associated_achievement ||
                       ''
                     }
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                   />
                 </div>
 
                 <div>
                   <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
-                    Secondary Field / URL / Dates
+                    {activeTab === 'projects' ? 'Slug (auto if blank)'
+                      : activeTab === 'certifications' ? 'Issuing Organisation'
+                      : activeTab === 'technical_skills' ? 'Proficiency Level'
+                      : activeTab === 'education' ? 'Grade / CGPA'
+                      : activeTab === 'soft_skills' ? 'Real-life Evidence'
+                      : activeTab === 'resumes' ? 'File Size (e.g. 240 KB)'
+                      : activeTab === 'gallery_media' ? 'Image URL'
+                      : activeTab === 'experiences' ? 'Start Date'
+                      : activeTab === 'career_goals' ? 'Target Timeline'
+                      : activeTab === 'research_publications' ? 'Publication Date'
+                      : 'Date'}
                   </label>
                   <input
                     type="text"
-                    name={activeTab === 'social_links' ? 'url' : activeTab === 'projects' ? 'slug' : activeTab === 'certifications' ? 'issuing_organisation' : 'date'}
+                    name={
+                      activeTab === 'projects' ? 'slug'
+                      : activeTab === 'certifications' ? 'issuing_organisation'
+                      : activeTab === 'technical_skills' ? 'proficiency_level'
+                      : activeTab === 'education' ? 'grade_percentage_cgpa'
+                      : activeTab === 'soft_skills' ? 'real_life_evidence'
+                      : activeTab === 'resumes' ? 'file_size'
+                      : activeTab === 'gallery_media' ? 'media_url'
+                      : activeTab === 'experiences' ? 'start_date'
+                      : activeTab === 'career_goals' ? 'target_timeline'
+                      : activeTab === 'research_publications' ? 'publication_date'
+                      : 'date'
+                    }
                     defaultValue={
-                      editingItem?.url ||
                       editingItem?.slug ||
                       editingItem?.issuing_organisation ||
+                      editingItem?.proficiency_level ||
+                      editingItem?.grade_percentage_cgpa ||
+                      editingItem?.real_life_evidence ||
+                      editingItem?.file_size ||
+                      editingItem?.media_url ||
+                      editingItem?.start_date ||
+                      editingItem?.target_timeline ||
+                      editingItem?.publication_date ||
                       editingItem?.date ||
-                      editingItem?.start_year ||
                       ''
                     }
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                   />
                 </div>
               </div>
 
+              {activeTab === 'certifications' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      Issue Date
+                    </label>
+                    <input
+                      type="text"
+                      name="issue_date"
+                      defaultValue={editingItem?.issue_date || ''}
+                      placeholder="e.g. 2025"
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
+                      Verification URL
+                    </label>
+                    <input
+                      type="text"
+                      name="verification_url"
+                      defaultValue={editingItem?.verification_url || ''}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Description / Responsibilities / Evidence
+                  Description / Responsibilities / Abstract
                 </label>
                 <textarea
-                  name={activeTab === 'projects' ? 'short_description' : activeTab === 'experiences' ? 'responsibilities' : 'description'}
+                  name={activeTab === 'projects' ? 'short_description' : activeTab === 'experiences' ? 'responsibilities' : activeTab === 'research_publications' ? 'abstract' : 'description'}
                   rows={3}
                   defaultValue={
                     editingItem?.short_description ||
                     editingItem?.responsibilities ||
+                    editingItem?.abstract ||
                     editingItem?.description ||
                     ''
                   }
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                 />
               </div>
 
@@ -1227,7 +1507,7 @@ export default function AdminDashboardPage() {
                   <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
                     Upload Resume PDF File *
                   </label>
-                  <div className="flex gap-2 items-center">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
                     <input
                       type="text"
                       name="file_url"
@@ -1235,9 +1515,9 @@ export default function AdminDashboardPage() {
                       required
                       defaultValue={editingItem?.file_url || ''}
                       placeholder="/documents/Your_Resume.pdf"
-                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                     />
-                    <label className="px-3 py-2 bg-blue-50 text-[#142B4A] hover:bg-blue-100 rounded-xl border border-blue-200 text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1.5 transition-colors">
+                    <label className="px-3.5 py-2.5 bg-blue-50 text-[#142B4A] hover:bg-blue-100 rounded-xl border border-blue-200 text-xs font-bold shrink-0 cursor-pointer flex items-center justify-center gap-1.5 transition-colors">
                       <FileUp className="w-3.5 h-3.5 text-[#3478C9]" />
                       <span>{uploadingResume ? 'Uploading...' : 'Upload PDF'}</span>
                       <input
@@ -1286,10 +1566,10 @@ export default function AdminDashboardPage() {
                       name="technologies_used"
                       defaultValue={editingItem?.technologies_used?.join(', ') || ''}
                       placeholder="SQL, Power BI, Python, DAX"
-                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-bold uppercase tracking-wider text-slate-600 mb-1">
                         GitHub Repository URL
@@ -1298,7 +1578,7 @@ export default function AdminDashboardPage() {
                         type="text"
                         name="github_url"
                         defaultValue={editingItem?.github_url || ''}
-                        className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                        className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                       />
                     </div>
                     <div>
@@ -1309,7 +1589,7 @@ export default function AdminDashboardPage() {
                         type="text"
                         name="live_demo_url"
                         defaultValue={editingItem?.live_demo_url || ''}
-                        className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                        className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                       />
                     </div>
                   </div>
@@ -1323,30 +1603,34 @@ export default function AdminDashboardPage() {
                 <select
                   name="is_published"
                   defaultValue={editingItem?.is_published !== false ? 'true' : 'false'}
-                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                 >
                   <option value="true">Published (Visible on Live Portfolio)</option>
                   <option value="false">Draft (Private in CMS only)</option>
                 </select>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex justify-end gap-3">
+              <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer"
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setEditingItem(null);
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-6 py-2 rounded-xl bg-[#142B4A] hover:bg-[#203F66] text-white font-bold transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203F66] text-white font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Save Record
+                  {loading ? 'Saving...' : 'Save Record'}
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       )}

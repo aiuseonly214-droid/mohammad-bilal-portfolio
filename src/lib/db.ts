@@ -224,6 +224,30 @@ export async function getCollection<T extends object>(
   });
 }
 
+// Allowed fields per Supabase table to prevent schema cache errors on extra form fields
+const SOCIAL_LINK_FIELDS = new Set([
+  'platform',
+  'custom_label',
+  'url',
+  'icon',
+  'display_order',
+  'is_active',
+]);
+
+function sanitizePayload(
+  tableName: keyof Omit<StoreSchema, 'profile' | 'settings'>,
+  payload: Record<string, unknown>
+): Record<string, unknown> {
+  if (tableName !== 'social_links') return payload;
+  const clean: Record<string, unknown> = {};
+  for (const key of Object.keys(payload)) {
+    if (SOCIAL_LINK_FIELDS.has(key) && payload[key] !== undefined) {
+      clean[key] = payload[key];
+    }
+  }
+  return clean;
+}
+
 // Add item to collection
 export async function addItem<T extends { id?: string }>(
   tableName: keyof Omit<StoreSchema, 'profile' | 'settings'>,
@@ -231,13 +255,14 @@ export async function addItem<T extends { id?: string }>(
 ): Promise<T> {
   const now = new Date().toISOString();
   const hasUpdatedAt = tableName !== 'contact_messages' && tableName !== 'media_assets';
+  const sanitized = sanitizePayload(tableName, item as Record<string, unknown>);
 
   if (isSupabaseConfigured) {
     const sb = getSupabaseServerClient() || supabase;
     if (sb) {
       // Omit non-UUID string ids so Postgres gen_random_uuid() handles it
       const supabasePayload: Record<string, unknown> = {
-        ...item,
+        ...sanitized,
         created_at: now,
         ...(hasUpdatedAt ? { updated_at: now } : {}),
       };
@@ -246,13 +271,16 @@ export async function addItem<T extends { id?: string }>(
       }
       const { data, error } = await sb.from(tableName).insert(supabasePayload).select().single();
       if (!error && data) return data as T;
-      if (error) console.error(`Supabase addItem (${tableName}) error:`, error);
+      if (error) {
+        console.error(`Supabase addItem (${tableName}) error:`, error);
+        throw new Error(error.message || `Failed to save record in ${tableName}`);
+      }
     }
   }
 
   const newId = item.id || `${tableName.slice(0, 4)}-${Date.now()}`;
   const newItem = {
-    ...item,
+    ...sanitized,
     id: newId,
     created_at: now,
     ...(hasUpdatedAt ? { updated_at: now } : {}),
@@ -274,16 +302,23 @@ export async function updateItem<T extends { id: string }>(
   updates: Partial<T>
 ): Promise<T | null> {
   const now = new Date().toISOString();
+  const sanitized = sanitizePayload(tableName, updates as Record<string, unknown>);
+
   if (isSupabaseConfigured) {
     const sb = getSupabaseServerClient() || supabase;
     if (sb) {
+      const hasUpdatedAt = tableName !== 'contact_messages' && tableName !== 'media_assets';
       const { data, error } = await sb
         .from(tableName)
-        .update({ ...updates, updated_at: now })
+        .update({ ...sanitized, ...(hasUpdatedAt ? { updated_at: now } : {}) })
         .eq('id', id)
         .select()
         .single();
       if (!error && data) return data as T;
+      if (error) {
+        console.error(`Supabase updateItem (${tableName}) error:`, error);
+        throw new Error(error.message || `Failed to update record in ${tableName}`);
+      }
     }
   }
 
@@ -292,7 +327,7 @@ export async function updateItem<T extends { id: string }>(
   const index = list.findIndex((i) => i.id === id);
   if (index === -1) return null;
 
-  list[index] = { ...list[index], ...updates, updated_at: now };
+  list[index] = { ...list[index], ...sanitized, updated_at: now };
   // @ts-expect-error store table assignment
   store[tableName] = list;
   writeLocalStore(store);
@@ -309,6 +344,8 @@ export async function deleteItem(
     if (sb) {
       const { error } = await sb.from(tableName).delete().eq('id', id);
       if (!error) return true;
+      console.error(`Supabase deleteItem (${tableName}) error:`, error);
+      throw new Error(error.message || `Failed to delete record in ${tableName}`);
     }
   }
 
