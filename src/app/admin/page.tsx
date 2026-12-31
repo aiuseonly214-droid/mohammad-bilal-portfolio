@@ -116,8 +116,8 @@ export default function AdminDashboardPage() {
       setIsAuthenticated(true);
       showToast('Welcome back, Mohammad Bilal! Admin portal activated.');
       loadOverviewStats();
-    } catch (err: any) {
-      setLoginError(err.message || 'Invalid credentials');
+    } catch (err: unknown) {
+      setLoginError(err instanceof Error ? err.message : 'Invalid credentials');
     } finally {
       setLoading(false);
     }
@@ -178,7 +178,7 @@ export default function AdminDashboardPage() {
   }, [activeTab, isAuthenticated]);
 
   // Toggle publish / active status
-  const handleTogglePublish = async (item: any) => {
+  const handleTogglePublish = async (item: Record<string, unknown> & { id: string }) => {
     const isSocial = activeTab === 'social_links';
     const field = isSocial ? 'is_active' : 'is_published';
     const newValue = !item[field];
@@ -233,7 +233,7 @@ export default function AdminDashboardPage() {
   };
 
   // Save Item (Create or Update)
-  const handleSaveItem = async (formData: any) => {
+  const handleSaveItem = async (formData: Record<string, unknown>) => {
     setLoading(true);
     try {
       if (activeTab === 'profile') {
@@ -313,7 +313,7 @@ export default function AdminDashboardPage() {
   };
 
   // Mark message as read/unread
-  const handleToggleMessageRead = async (msg: any) => {
+  const handleToggleMessageRead = async (msg: { id: string; is_read?: boolean }) => {
     try {
       const res = await fetch('/api/admin/crud', {
         method: 'PUT',
@@ -378,10 +378,10 @@ export default function AdminDashboardPage() {
               MB
             </div>
             <h1 className="text-2xl font-extrabold text-[#142B4A] tracking-tight mt-4">
-              Authorized CMS Portal
+              Portfolio Admin
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Private access exclusively for website owner Mohammad Bilal.
+              Sign in to manage your portfolio content and links.
             </p>
           </div>
 
@@ -433,9 +433,8 @@ export default function AdminDashboardPage() {
 
           <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
             <Link href="/" className="hover:text-slate-700 font-medium">
-              ← Return to Public Portfolio
+              ← Return to Portfolio
             </Link>
-            <span className="font-mono text-[10px]">v2.6 Verified</span>
           </div>
         </div>
       </div>
@@ -555,7 +554,7 @@ export default function AdminDashboardPage() {
               {navItems.find((n) => n.id === activeTab)?.label || 'Dashboard'}
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Real-time PostgreSQL management with automatic public site synchronization.
+              Manage your portfolio sections, resumes, and social links.
             </p>
           </div>
 
@@ -1301,7 +1300,7 @@ export default function AdminDashboardPage() {
                 e.preventDefault();
                 const formEl = e.currentTarget;
                 const formData = new FormData(formEl);
-                const updates: any = {};
+                const updates: Record<string, unknown> = {};
                 formData.forEach((val, key) => {
                   if (key === 'technologies_used' || key === 'key_features' || key === 'screenshots' || key === 'skills_developed') {
                     updates[key] = (val as string).split(',').map((s) => s.trim()).filter(Boolean);

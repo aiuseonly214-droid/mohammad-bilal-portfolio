@@ -20,13 +20,13 @@ export default function CertificationsSection({ certifications }: Certifications
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
-            Industry Credentials
+            Credentials
           </div>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
-            Professional Certifications
+            Certifications
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Formal verifications from leading industry authorities and accredited institutions.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Completed courses and professional certifications.
           </p>
         </div>
 

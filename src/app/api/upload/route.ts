@@ -23,20 +23,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    // MIME type check
+    // MIME type check (SVG intentionally excluded to prevent stored XSS)
     const allowedTypes = [
       'image/jpeg',
       'image/png',
       'image/webp',
       'image/gif',
-      'image/svg+xml',
       'application/pdf',
       'video/mp4'
     ];
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json({
-        error: 'Invalid file format. Allowed types: JPG, PNG, WEBP, GIF, SVG, PDF, MP4'
+        error: 'Invalid file format. Allowed types: JPG, PNG, WEBP, GIF, PDF, MP4'
       }, { status: 400 });
     }
 

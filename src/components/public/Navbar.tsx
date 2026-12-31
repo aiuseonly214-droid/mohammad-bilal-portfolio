@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, FileDown, Sparkles } from 'lucide-react';
+import { Menu, X, FileDown } from 'lucide-react';
 import { SocialLink, ResumeDocument } from '@/types/database';
 import ResumeModal from '@/components/ui/ResumeModal';
 
@@ -44,12 +44,6 @@ export default function Navbar({ resumes = [], visibleSections }: NavbarProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const handleOpenAi = () => {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('open-ai-faq'));
-    }
-  };
-
   // Only show navigation anchors for sections that exist on the page
   const allLinks = [
     { name: 'About', href: '#about', show: true },
@@ -84,7 +78,7 @@ export default function Navbar({ resumes = [], visibleSections }: NavbarProps) {
                   Mohammad Bilal
                 </span>
                 <span className="text-[11px] sm:text-xs text-slate-500 font-medium block leading-tight truncate">
-                  Data Analytics & BI
+                  Aspiring Data Analyst
                 </span>
               </div>
             </Link>
@@ -102,18 +96,8 @@ export default function Navbar({ resumes = [], visibleSections }: NavbarProps) {
               ))}
             </nav>
 
-            {/* Action CTAs (Desktop) */}
+            {/* Action CTA (Desktop) */}
             <div className="hidden lg:flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleOpenAi}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-blue-50 text-[#3478C9] hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer whitespace-nowrap"
-                title="Ask AI Recruiter FAQ Assistant"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Ask AI</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setResumeModalOpen(true)}
@@ -126,15 +110,6 @@ export default function Navbar({ resumes = [], visibleSections }: NavbarProps) {
 
             {/* Mobile & Tablet Actions */}
             <div className="flex lg:hidden items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={handleOpenAi}
-                className="w-10 h-10 inline-flex items-center justify-center text-[#3478C9] hover:bg-blue-50 rounded-lg cursor-pointer"
-                aria-label="Ask AI FAQ"
-                title="Ask AI FAQ"
-              >
-                <Sparkles className="w-5 h-5" />
-              </button>
               <button
                 type="button"
                 onClick={() => setResumeModalOpen(true)}

@@ -117,7 +117,15 @@ function writeLocalStore(store: StoreSchema): void {
   }
 }
 
-// Global accessor functions
+export type CollectionName = keyof Omit<StoreSchema, 'profile' | 'settings'>;
+
+function setStoreCollection(
+  store: StoreSchema,
+  tableName: CollectionName,
+  items: unknown[]
+): void {
+  (store as unknown as Record<CollectionName, unknown[]>)[tableName] = items;
+}
 export async function getProfile(): Promise<Profile> {
   if (isSupabaseConfigured) {
     const sb = getSupabaseServerClient() || supabase;
@@ -289,8 +297,7 @@ export async function addItem<T extends { id?: string }>(
   const store = readLocalStore();
   const list = (store[tableName] as unknown as T[]) || [];
   list.push(newItem);
-  // @ts-expect-error store table assignment
-  store[tableName] = list;
+  setStoreCollection(store, tableName, list);
   writeLocalStore(store);
   return newItem;
 }
@@ -328,8 +335,7 @@ export async function updateItem<T extends { id: string }>(
   if (index === -1) return null;
 
   list[index] = { ...list[index], ...sanitized, updated_at: now };
-  // @ts-expect-error store table assignment
-  store[tableName] = list;
+  setStoreCollection(store, tableName, list);
   writeLocalStore(store);
   return list[index];
 }
@@ -352,8 +358,7 @@ export async function deleteItem(
   const store = readLocalStore();
   const list = (store[tableName] as unknown as { id: string }[]) || [];
   const filtered = list.filter((i) => i.id !== id);
-  // @ts-expect-error store table assignment
-  store[tableName] = filtered;
+  setStoreCollection(store, tableName, filtered);
   writeLocalStore(store);
   return true;
 }

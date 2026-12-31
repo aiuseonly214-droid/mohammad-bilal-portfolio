@@ -88,7 +88,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd).replace(/</g, '\\u003c') }}
       />
       <Navbar socialLinks={socialLinks} resumes={resumes} />
 

@@ -12,19 +12,19 @@ export default function AchievementsSection({ achievements }: AchievementsSectio
   if (!achievements || achievements.length === 0) return null;
 
   return (
-    <section id="achievements" className="py-20 bg-white border-b border-slate-200">
+    <section id="achievements" className="py-14 sm:py-20 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
-            Honors & Distinctions
+            Recognition
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
             Achievements & Awards
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Proven track record of competitive excellence, academic recognition, and hackathon victories.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Academic and competition recognitions.
           </p>
         </div>
 

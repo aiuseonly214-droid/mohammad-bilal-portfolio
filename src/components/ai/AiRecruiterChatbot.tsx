@@ -61,7 +61,7 @@ export default function AiRecruiterChatbot() {
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'Hello! I am Mohammad Bilal’s AI Recruiter & FAQ Assistant. I can answer any questions about his technical skills, SQL & Power BI projects, academic qualifications, certifications, or professional experience based strictly on his verified portfolio data. How can I assist your hiring evaluation today?',
+      text: 'Hi! I can answer quick questions about Mohammad Bilal’s skills, education, internships, certifications, or how to contact him. What would you like to know?',
       timestamp: 'Just now'
     }
   ]);
@@ -78,19 +78,15 @@ export default function AiRecruiterChatbot() {
     }
   }, [messages, isOpen]);
 
-  // Listen for global open event from Navbar or Hero & Escape to close
+  // Close chat dialog on Escape key
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
-    window.addEventListener('open-ai-faq', handleOpen);
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('open-ai-faq', handleOpen);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   const handleSend = async (questionText?: string) => {
     const textToSend = questionText || input;
@@ -147,17 +143,17 @@ export default function AiRecruiterChatbot() {
         <button
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-2 sm:gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#142B4A] hover:bg-[#203F66] text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 group border border-blue-400/20 cursor-pointer"
-          title="Open AI Recruiter FAQ Assistant"
+          title="Open Portfolio FAQ Assistant"
         >
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-[#3478C9] group-hover:rotate-12 transition-transform">
             <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 animate-pulse" />
           </div>
           <div className="text-left pr-1">
             <span className="block text-[11px] sm:text-xs font-bold text-white tracking-wide">
-              Ask AI FAQ
+              Ask FAQ
             </span>
             <span className="block text-[9px] sm:text-[10px] text-slate-300">
-              Recruiter Assistant
+              Portfolio Assistant
             </span>
           </div>
         </button>
@@ -179,11 +175,11 @@ export default function AiRecruiterChatbot() {
               </div>
               <div>
                 <h3 className="text-sm font-bold tracking-tight">
-                  Mohammad Bilal — AI Recruiter FAQ
+                  Portfolio FAQ Assistant
                 </h3>
                 <span className="text-[11px] text-sky-200 flex items-center gap-1.5 font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Grounded in Verified Portfolio Data
+                  Answers from published portfolio
                 </span>
               </div>
             </div>
@@ -229,8 +225,8 @@ export default function AiRecruiterChatbot() {
                 </div>
 
                 {msg.sender === 'user' && (
-                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#142B4A] flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
-                    HR
+                  <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#142B4A] flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
+                    You
                   </div>
                 )}
               </div>

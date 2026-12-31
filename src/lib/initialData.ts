@@ -265,7 +265,7 @@ export const initialExperiences: Experience[] = [
     start_date: '15 Days',
     end_date: 'Completed',
     is_current: false,
-    responsibilities: '• Internship designation: AI Data Analyst.\n• Detailed responsibilities to be added when confirmed.',
+    responsibilities: '• Completed 15-day AI Data Analyst internship program.',
     skills_developed: ['Data Analysis', 'AI Tools', 'Reporting'],
     major_contributions: 'Completed 15-day AI Data Analyst internship with InAmigos Foundation.',
     display_order: 2,

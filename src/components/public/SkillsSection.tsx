@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Database, BarChart2, Code, Terminal, Sparkles, FileSpreadsheet, CheckCircle, Clock } from 'lucide-react';
+import { Database, BarChart2, Code, Terminal, Sparkles, FileSpreadsheet, Clock } from 'lucide-react';
 import { TechnicalSkill } from '@/types/database';
 
 interface SkillsSectionProps {
@@ -53,8 +53,8 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
             Technical Skills & Tools
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Industry-aligned analytical skills backed by hands-on relational database querying, DAX modeling, and automated ETL pipelines.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Core analytical tools and technologies applied across coursework and internships.
           </p>
 
           {/* Filter Pills */}
@@ -109,22 +109,13 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
                 )}
               </div>
 
-              {/* Verified metadata footer */}
-              <div className="mt-6 pt-3.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                {skill.duration_experience ? (
-                  <span className="flex items-center gap-1.5 text-slate-500 font-medium text-[11px]">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{skill.duration_experience} practical use</span>
-                  </span>
-                ) : (
-                  <span className="text-slate-400 text-[11px]">Verified competency</span>
-                )}
-
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                  <CheckCircle className="w-3 h-3 text-emerald-600" />
-                  Hands-on
-                </span>
-              </div>
+              {/* Optional experience duration footer */}
+              {skill.duration_experience && (
+                <div className="mt-5 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-slate-500 font-medium text-[11px]">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{skill.duration_experience} practical use</span>
+                </div>
+              )}
             </div>
           ))}
         </div>

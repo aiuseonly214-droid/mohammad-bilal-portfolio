@@ -20,7 +20,7 @@
 
 | Dimension | Implementation |
 |---|---|
-| **Brand Identity** | **Mohammad Bilal** — Data Analytics & Business Intelligence Specialist |
+| **Brand Identity** | **Mohammad Bilal** — Aspiring Data Analyst (Final-Year BCA Student) |
 | **Visual Palette** | Executive Navy (`#142B4A`), Deep Slate (`#203F66`), Accent Blue (`#3478C9`), Crisp White (`#FFFFFF`) |
 | **Recruiter UX** | Streamlined high-signal layout designed for 6-second scanning, instant PDF resume download, and interactive project case studies |
 | **AI & Search Ready** | Built-in AI Recruiter FAQ Chatbot, dynamic `/llms.txt`, Schema.org `Person` / `ProfilePage` JSON-LD, and XML sitemap |
@@ -88,11 +88,11 @@ All public sections are dynamically powered by Supabase PostgreSQL and fetched i
 
 | Area | Control Implemented |
 |---|---|
-| **Session Security** | `httpOnly`, `sameSite: lax`, `secure` (in production) admin cookie signed against `ADMIN_SESSION_SECRET` |
+| **Session Security** | `httpOnly`, `sameSite: lax`, `secure` (in production) HMAC-SHA256 signed admin cookie via `ADMIN_SESSION_SECRET` (fails closed when unset) |
 | **Protected Endpoints** | `/api/admin/crud` and `/api/upload` enforce server-side `checkAdminAuth()` via shared [`src/lib/auth.ts`](./src/lib/auth.ts) |
 | **Attack Surface Minimization** | Admin CMS (`/admin`) is intentionally omitted from public navigation and footer links |
-| **Spam & Abuse Protection** | `/api/contact` enforces honeypot trapping, strict field validation, and IP rate limiting (3 requests / 10 min) |
-| **Upload Hardening** | `/api/upload` validates MIME whitelist (`JPG, PNG, WEBP, GIF, SVG, PDF, MP4`) and enforces a 10 MB file cap |
+| **Spam & Abuse Protection** | `/api/contact` enforces honeypot trapping, strict field validation, and best-effort IP rate limiting (in-memory; use Redis/Upstash for multi-instance production) |
+| **Upload Hardening** | `/api/upload` validates MIME whitelist (`JPG, PNG, WEBP, GIF, PDF, MP4`, excluding SVG to prevent stored XSS) and enforces a 10 MB file cap |
 | **Query Performance** | Parallelized database reads (`Promise.all`) across homepage, layout metadata, chatbot, and `/llms.txt` |
 
 ---

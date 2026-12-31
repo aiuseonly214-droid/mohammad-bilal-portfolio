@@ -23,8 +23,8 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
             Professional Experience & Internships
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Real-world industry contributions, analytics pipeline optimization, and executive reporting experience.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Hands-on internship experience in customer data management, analysis, and reporting.
           </p>
         </div>
 

@@ -7,33 +7,16 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- =========================================================================
--- STEP 1: DROP EXISTING TABLES (Clean slate — safe to re-run)
+-- STEP 1: NOTE — Non-destructive setup (safe to re-run without losing data)
+-- Uses CREATE TABLE IF NOT EXISTS below.
 -- =========================================================================
-DROP TABLE IF EXISTS public.media_assets CASCADE;
-DROP TABLE IF EXISTS public.contact_messages CASCADE;
-DROP TABLE IF EXISTS public.social_links CASCADE;
-DROP TABLE IF EXISTS public.resumes CASCADE;
-DROP TABLE IF EXISTS public.career_goals CASCADE;
-DROP TABLE IF EXISTS public.gallery_media CASCADE;
-DROP TABLE IF EXISTS public.events CASCADE;
-DROP TABLE IF EXISTS public.communication_journey CASCADE;
-DROP TABLE IF EXISTS public.research_publications CASCADE;
-DROP TABLE IF EXISTS public.experiences CASCADE;
-DROP TABLE IF EXISTS public.achievements CASCADE;
-DROP TABLE IF EXISTS public.certifications CASCADE;
-DROP TABLE IF EXISTS public.projects CASCADE;
-DROP TABLE IF EXISTS public.soft_skills CASCADE;
-DROP TABLE IF EXISTS public.technical_skills CASCADE;
-DROP TABLE IF EXISTS public.education CASCADE;
-DROP TABLE IF EXISTS public.website_settings CASCADE;
-DROP TABLE IF EXISTS public.profiles CASCADE;
 
 -- =========================================================================
 -- STEP 2: CREATE TABLES (Exact match to src/types/database.ts)
 -- =========================================================================
 
 -- 1. Profiles Table
-CREATE TABLE public.profiles (
+CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name TEXT NOT NULL DEFAULT 'Mohammad Bilal',
   headline TEXT NOT NULL DEFAULT 'Aspiring Data Analyst',
@@ -56,7 +39,7 @@ CREATE TABLE public.profiles (
 );
 
 -- 2. Website Settings Table
-CREATE TABLE public.website_settings (
+CREATE TABLE IF NOT EXISTS public.website_settings (
   id TEXT PRIMARY KEY DEFAULT 'current',
   website_title TEXT NOT NULL DEFAULT 'Mohammad Bilal — Portfolio',
   website_description TEXT NOT NULL DEFAULT 'Official portfolio of Mohammad Bilal — Aspiring Data Analyst.',
@@ -72,7 +55,7 @@ CREATE TABLE public.website_settings (
 );
 
 -- 3. Academic Profile (Education)
-CREATE TABLE public.education (
+CREATE TABLE IF NOT EXISTS public.education (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   qualification TEXT NOT NULL,
   institution_name TEXT NOT NULL,
@@ -92,7 +75,7 @@ CREATE TABLE public.education (
 );
 
 -- 4. Technical Skills
-CREATE TABLE public.technical_skills (
+CREATE TABLE IF NOT EXISTS public.technical_skills (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   skill_name TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Data Analytics',
@@ -108,7 +91,7 @@ CREATE TABLE public.technical_skills (
 );
 
 -- 5. Soft Skills
-CREATE TABLE public.soft_skills (
+CREATE TABLE IF NOT EXISTS public.soft_skills (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -122,7 +105,7 @@ CREATE TABLE public.soft_skills (
 );
 
 -- 6. Projects Portfolio
-CREATE TABLE public.projects (
+CREATE TABLE IF NOT EXISTS public.projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   slug TEXT UNIQUE NOT NULL,
   title TEXT NOT NULL,
@@ -152,7 +135,7 @@ CREATE TABLE public.projects (
 );
 
 -- 7. Certifications
-CREATE TABLE public.certifications (
+CREATE TABLE IF NOT EXISTS public.certifications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   issuing_organisation TEXT NOT NULL DEFAULT '',
@@ -172,7 +155,7 @@ CREATE TABLE public.certifications (
 );
 
 -- 8. Achievements & Awards
-CREATE TABLE public.achievements (
+CREATE TABLE IF NOT EXISTS public.achievements (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   category TEXT DEFAULT 'Academic',
@@ -190,7 +173,7 @@ CREATE TABLE public.achievements (
 );
 
 -- 9. Professional Experience & Internships
-CREATE TABLE public.experiences (
+CREATE TABLE IF NOT EXISTS public.experiences (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organisation TEXT NOT NULL,
   designation TEXT NOT NULL,
@@ -211,7 +194,7 @@ CREATE TABLE public.experiences (
 );
 
 -- 10. Research & Publications
-CREATE TABLE public.research_publications (
+CREATE TABLE IF NOT EXISTS public.research_publications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   abstract TEXT,
@@ -231,7 +214,7 @@ CREATE TABLE public.research_publications (
 );
 
 -- 11. Communication & Public Speaking Journey
-CREATE TABLE public.communication_journey (
+CREATE TABLE IF NOT EXISTS public.communication_journey (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   milestone_title TEXT NOT NULL,
   milestone_type TEXT NOT NULL DEFAULT 'Public Speaking',
@@ -248,7 +231,7 @@ CREATE TABLE public.communication_journey (
 );
 
 -- 12. Workshops, Events & Activities
-CREATE TABLE public.events (
+CREATE TABLE IF NOT EXISTS public.events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Workshop',
@@ -267,7 +250,7 @@ CREATE TABLE public.events (
 );
 
 -- 13. Photo & Video Gallery
-CREATE TABLE public.gallery_media (
+CREATE TABLE IF NOT EXISTS public.gallery_media (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   media_type TEXT NOT NULL DEFAULT 'image',
@@ -285,7 +268,7 @@ CREATE TABLE public.gallery_media (
 );
 
 -- 14. Career Goals & Aspirations
-CREATE TABLE public.career_goals (
+CREATE TABLE IF NOT EXISTS public.career_goals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category TEXT NOT NULL DEFAULT 'Desired Job Roles',
   title TEXT NOT NULL,
@@ -298,7 +281,7 @@ CREATE TABLE public.career_goals (
 );
 
 -- 15. Resumes / CVs
-CREATE TABLE public.resumes (
+CREATE TABLE IF NOT EXISTS public.resumes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   target_role TEXT NOT NULL DEFAULT '',
@@ -315,7 +298,7 @@ CREATE TABLE public.resumes (
 );
 
 -- 16. Dynamic Social Media Links
-CREATE TABLE public.social_links (
+CREATE TABLE IF NOT EXISTS public.social_links (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   platform TEXT NOT NULL,
   custom_label TEXT NOT NULL DEFAULT '',
@@ -328,7 +311,7 @@ CREATE TABLE public.social_links (
 );
 
 -- 17. Inbound Contact Messages
-CREATE TABLE public.contact_messages (
+CREATE TABLE IF NOT EXISTS public.contact_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   email TEXT NOT NULL,
@@ -340,7 +323,7 @@ CREATE TABLE public.contact_messages (
 );
 
 -- 18. Media Asset Library
-CREATE TABLE public.media_assets (
+CREATE TABLE IF NOT EXISTS public.media_assets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   file_name TEXT NOT NULL,
   file_url TEXT NOT NULL,
@@ -373,24 +356,27 @@ ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_assets ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "anon_all_profiles"            ON public.profiles            FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_settings"            ON public.website_settings    FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_education"           ON public.education           FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_technical_skills"    ON public.technical_skills    FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_soft_skills"         ON public.soft_skills         FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_projects"            ON public.projects            FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_certifications"      ON public.certifications      FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_achievements"        ON public.achievements        FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_experiences"         ON public.experiences         FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_research"            ON public.research_publications FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_communication"       ON public.communication_journey FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_events"              ON public.events              FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_gallery"             ON public.gallery_media       FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_career_goals"        ON public.career_goals        FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_resumes"             ON public.resumes             FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_social_links"        ON public.social_links        FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_contact_messages"    ON public.contact_messages    FOR ALL TO anon USING (true) WITH CHECK (true);
-CREATE POLICY "anon_all_media_assets"        ON public.media_assets        FOR ALL TO anon USING (true) WITH CHECK (true);
+-- Least-privilege public RLS policies:
+-- - anon can ONLY read published public portfolio records
+-- - anon can ONLY insert new contact_messages (cannot read/edit/delete them)
+-- - Admin writes run server-side via SUPABASE_SERVICE_ROLE_KEY (bypasses RLS)
+CREATE POLICY "public_read_profiles"            ON public.profiles              FOR SELECT TO anon USING (true);
+CREATE POLICY "public_read_settings"            ON public.website_settings      FOR SELECT TO anon USING (true);
+CREATE POLICY "public_read_education"           ON public.education             FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_technical_skills"    ON public.technical_skills      FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_soft_skills"         ON public.soft_skills           FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_projects"            ON public.projects              FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_certifications"      ON public.certifications        FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_achievements"        ON public.achievements          FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_experiences"         ON public.experiences           FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_research"            ON public.research_publications FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_communication"       ON public.communication_journey FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_events"              ON public.events                FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_gallery"             ON public.gallery_media         FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_career_goals"        ON public.career_goals          FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_resumes"             ON public.resumes               FOR SELECT TO anon USING (is_published = true);
+CREATE POLICY "public_read_social_links"        ON public.social_links          FOR SELECT TO anon USING (is_active = true);
+CREATE POLICY "public_insert_contact_messages"  ON public.contact_messages      FOR INSERT TO anon WITH CHECK (true);
 
 -- =========================================================================
 -- STEP 4: SEED DATA — Mohammad Bilal's Real Information

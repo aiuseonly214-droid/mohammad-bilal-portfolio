@@ -12,19 +12,19 @@ export default function ResumeSection({ resumes }: ResumeSectionProps) {
   if (!resumes || resumes.length === 0) return null;
 
   return (
-    <section id="resumes" className="py-20 bg-[#F8FAFC] border-b border-slate-200">
+    <section id="resumes" className="py-14 sm:py-20 bg-[#F8FAFC] border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#142B4A] text-xs font-bold uppercase tracking-wider mb-3">
-            Verified Resumes
+            Resumes
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
-            Curriculum Vitae & Role-Specific Resumes
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
+            Downloadable Resumes
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Download verified, ATS-friendly resumes tailored to specialized analytics and reporting functions.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Clean, ATS-friendly PDF resumes tailored by role.
           </p>
         </div>
 

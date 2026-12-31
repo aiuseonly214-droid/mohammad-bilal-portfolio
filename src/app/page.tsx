@@ -146,10 +146,10 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* Schema.org JSON-LD for Google Search & LLM Entity Recognition */}
+      {/* Schema.org JSON-LD for search engines */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       {/* 1. Header with 1-Click Instant Resume Download Modal */}
       <Navbar

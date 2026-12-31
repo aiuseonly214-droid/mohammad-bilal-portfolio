@@ -10,9 +10,33 @@ import {
   addItem,
   updateItem,
   deleteItem,
-  getDashboardStats
+  getDashboardStats,
+  type CollectionName
 } from '@/lib/db';
 import { normalizeSocialUrl, getIconForPlatform } from '@/lib/url';
+
+const VALID_COLLECTIONS = new Set<CollectionName>([
+  'education',
+  'technical_skills',
+  'soft_skills',
+  'projects',
+  'certifications',
+  'achievements',
+  'experiences',
+  'research_publications',
+  'communication_journey',
+  'events',
+  'gallery_media',
+  'career_goals',
+  'resumes',
+  'social_links',
+  'contact_messages',
+  'media_assets',
+]);
+
+function isValidCollection(value: string): value is CollectionName {
+  return VALID_COLLECTIONS.has(value as CollectionName);
+}
 
 const TABLE_ALLOWED_FIELDS: Record<string, Set<string>> = {
   education: new Set(['qualification', 'institution_name', 'course_stream', 'board_university', 'start_year', 'completion_year', 'grade_percentage_cgpa', 'location', 'description', 'supporting_document_url', 'institution_logo_url', 'display_order', 'is_published']),
@@ -121,8 +145,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Resource parameter required' }, { status: 400 });
     }
 
-    // Retrieve full collection including drafts/unpublished
-    // @ts-expect-error valid resource key
+    if (!isValidCollection(resource)) {
+      return NextResponse.json({ error: 'Invalid resource name' }, { status: 400 });
+    }
+
     const records = await getCollection(resource, false);
     return NextResponse.json({ data: records });
   } catch (error) {
@@ -155,6 +181,10 @@ export async function POST(req: Request) {
       const updated = await updateWebsiteSettings(item);
       refreshCache();
       return NextResponse.json({ data: updated });
+    }
+
+    if (typeof resource !== 'string' || !isValidCollection(resource)) {
+      return NextResponse.json({ error: 'Invalid resource name' }, { status: 400 });
     }
 
     const sanitized = sanitizeRecord(resource, item as Record<string, unknown>, true);
@@ -198,6 +228,10 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'ID is required for collection updates' }, { status: 400 });
     }
 
+    if (typeof resource !== 'string' || !isValidCollection(resource)) {
+      return NextResponse.json({ error: 'Invalid resource name' }, { status: 400 });
+    }
+
     const sanitized = sanitizeRecord(resource, updates as Record<string, unknown>, false);
     const updated = await updateItem(resource, id, sanitized);
     if (!updated) {
@@ -228,7 +262,10 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Resource and id required' }, { status: 400 });
     }
 
-    // @ts-expect-error valid resource key
+    if (!isValidCollection(resource)) {
+      return NextResponse.json({ error: 'Invalid resource name' }, { status: 400 });
+    }
+
     const success = await deleteItem(resource, id);
     refreshCache();
     return NextResponse.json({ success });

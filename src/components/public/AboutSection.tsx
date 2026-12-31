@@ -20,8 +20,8 @@ export default function AboutSection({ profile }: AboutSectionProps) {
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#142B4A] tracking-tight">
             About {profile.full_name}
           </h2>
-          <p className="mt-3 text-base text-slate-600">
-            A disciplined, analytical approach to modern data challenges, continuous learning, and business impact.
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
+            Background, focus areas, and career goals.
           </p>
         </div>
 

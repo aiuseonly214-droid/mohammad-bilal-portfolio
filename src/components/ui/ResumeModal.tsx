@@ -55,7 +55,7 @@ export default function ResumeModal({ isOpen, onClose, resumes }: ResumeModalPro
               Recruiter Quick Access
             </span>
             <h3 className="text-xl font-bold text-[#142B4A] tracking-tight">
-              Download Verified Resume (PDF)
+              Download Resume (PDF)
             </h3>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function ResumeModal({ isOpen, onClose, resumes }: ResumeModalPro
 
               <div className="flex items-center gap-3 text-[10px] text-slate-400 font-medium">
                 {doc.file_size && <span>File size: {doc.file_size}</span>}
-                <span>Verified ATS format</span>
+                <span>ATS-friendly PDF</span>
               </div>
             </div>
           ))
@@ -125,7 +125,7 @@ export default function ResumeModal({ isOpen, onClose, resumes }: ResumeModalPro
         <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span className="flex items-center gap-1 text-emerald-700 font-semibold text-[11px]">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            100% ATS-Compliant & Clean Layout
+            ATS-friendly PDF format
           </span>
           <button
             onClick={onClose}
