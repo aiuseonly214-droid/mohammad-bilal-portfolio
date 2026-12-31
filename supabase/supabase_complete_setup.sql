@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   location TEXT DEFAULT 'Nashik, Maharashtra, India',
   desired_roles TEXT[] DEFAULT ARRAY['Data Analyst', 'Business Analyst', 'MIS Executive'],
   rotating_headlines TEXT[] DEFAULT ARRAY['Aspiring Data Analyst', 'BCA Final Year Student', 'Data Enthusiast'],
-  primary_technical_skills TEXT[] DEFAULT ARRAY['SQL', 'Python', 'Power BI', 'Advanced Excel'],
+  primary_technical_skills TEXT[] DEFAULT ARRAY['Microsoft Excel', 'SQL', 'Power BI'],
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -392,13 +392,13 @@ INSERT INTO public.profiles (
   'Mohammad Bilal',
   'Aspiring Data Analyst | Final-Year BCA Student (MET BKC, SPPU)',
   'Final-year BCA student passionate about data analytics and business intelligence, currently based in Nashik, Maharashtra.',
-  'I am Mohammad Bilal, a final-year Bachelor of Computer Applications (BCA) student at MET Bhujbal Knowledge City, affiliated with Savitribai Phule Pune University. I am passionate about Data Analytics, Business Intelligence and technology-driven problem-solving. I have developed practical knowledge of Microsoft Excel, SQL, Power BI, Tableau and Python. Through my internship experiences, I gained exposure to customer data management, raw data analysis, report preparation, operational support and professional communication. Beyond technical learning, I actively focus on improving my communication, English-speaking abilities, public speaking and interpersonal skills. I believe in continuous learning, practical experience and transforming knowledge into meaningful outcomes. I am currently seeking opportunities as a Data Analyst, Business Analyst or MIS Executive where I can contribute, learn and grow professionally.',
+  'I am Mohammad Bilal, a final-year Bachelor of Computer Applications (BCA) student at MET Bhujbal Knowledge City, affiliated with Savitribai Phule Pune University. I am passionate about Data Analytics, Business Intelligence and technology-driven problem-solving. I have developed practical knowledge of Microsoft Excel, SQL, and Power BI. Through my internship experiences, I gained exposure to customer data management, raw data analysis, report preparation, operational support and professional communication. Beyond technical learning, I actively focus on improving my communication, English-speaking abilities, public speaking and interpersonal skills. I believe in continuous learning, practical experience and transforming knowledge into meaningful outcomes. I am currently seeking opportunities as a Data Analyst, Business Analyst or MIS Executive where I can contribute, learn and grow professionally.',
   'khanbilal786092@gmail.com',
   '+91 7721926290',
   'Nashik, Maharashtra, India',
   ARRAY['Data Analyst', 'Business Analyst', 'MIS Executive'],
   ARRAY['Aspiring Data Analyst', 'BCA Final Year Student', 'Business Intelligence Enthusiast', 'Data Enthusiast', 'Problem Solver'],
-  ARRAY['Microsoft Excel', 'SQL', 'Power BI', 'Tableau', 'Python']
+  ARRAY['Microsoft Excel', 'SQL', 'Power BI']
 ) ON CONFLICT (id) DO UPDATE SET
   full_name = EXCLUDED.full_name,
   headline = EXCLUDED.headline,
@@ -413,7 +413,7 @@ INSERT INTO public.website_settings (
 ) VALUES (
   'current',
   'Mohammad Bilal — Data Analyst Portfolio',
-  'Official professional portfolio of Mohammad Bilal — Aspiring Data Analyst, BCA final-year student at MET Bhujbal Knowledge City, Nashik. Skilled in SQL, Power BI, Tableau, Python and Advanced Excel.',
+  'Official portfolio of Mohammad Bilal — Aspiring Data Analyst, BCA final-year student at MET Bhujbal Knowledge City, Nashik. Skilled in Microsoft Excel, SQL, and Power BI.',
   ARRAY['Mohammad Bilal', 'Data Analyst', 'Business Analyst', 'MIS Executive', 'BCA Student', 'Power BI', 'SQL', 'Nashik', 'Maharashtra', 'MET Bhujbal'],
   'khanbilal786092@gmail.com',
   '+91 7721926290',
@@ -421,6 +421,9 @@ INSERT INTO public.website_settings (
 ) ON CONFLICT (id) DO UPDATE SET
   website_title = EXCLUDED.website_title,
   updated_at = NOW();
+
+-- NOTE: Only run the seed INSERTs below on a fresh empty database.
+-- Re-running INSERT statements on an existing database creates duplicate rows!
 
 -- ✅ Education
 INSERT INTO public.education (qualification, institution_name, course_stream, board_university, start_year, completion_year, grade_percentage_cgpa, location, display_order) VALUES
@@ -432,9 +435,7 @@ INSERT INTO public.education (qualification, institution_name, course_stream, bo
 INSERT INTO public.technical_skills (skill_name, category, proficiency_level, proficiency_percentage, display_order) VALUES
 ('Microsoft Excel',  'Microsoft Excel',  'Proficient',    85, 1),
 ('SQL',              'SQL and Databases','Intermediate',  65, 2),
-('Power BI',         'Power BI',         'Intermediate',  65, 3),
-('Tableau',          'Tableau',          'Intermediate',  60, 4),
-('Python',           'Python',           'Intermediate',  60, 5);
+('Power BI',         'Power BI',         'Intermediate',  65, 3);
 
 -- ✅ Soft Skills
 INSERT INTO public.soft_skills (title, description, real_life_evidence, display_order) VALUES
@@ -499,7 +500,7 @@ INSERT INTO public.social_links (platform, custom_label, url, icon, display_orde
 INSERT INTO public.career_goals (category, title, description, target_timeline, display_order) VALUES
 ('Desired Job Roles',
  'Data Analyst',
- 'Start career as a Data Analyst — working with real datasets, building dashboards and generating business insights using SQL, Power BI, Python and Excel.',
+ 'Start career as a Data Analyst — working with real datasets, building dashboards and generating business insights using Microsoft Excel, SQL, and Power BI.',
  '0–2 years',
  1),
 ('Future Goals',

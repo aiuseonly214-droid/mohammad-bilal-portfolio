@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
           'Business Intelligence',
           'SQL Projects',
           'Power BI Dashboards',
-          'Python Data Analytics',
+          'Microsoft Excel',
           'BCA Graduate',
           'Portfolio',
         ],

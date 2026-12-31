@@ -2,7 +2,7 @@
 
 # Mohammad Bilal — Personal Brand & Portfolio Platform
 
-**Data Analyst · Business Intelligence · SQL · Power BI · Python**
+**Data Analyst · Business Intelligence · Microsoft Excel · SQL · Power BI**
 
 [![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-mohammad--bilal--portfolio--red.vercel.app-142B4A?style=for-the-badge&logo=vercel&logoColor=white)](https://mohammad-bilal-portfolio-red.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -61,7 +61,7 @@ All public sections are dynamically powered by Supabase PostgreSQL and fetched i
 | **2** | **About** | Analytical background, professional philosophy, core strengths, career focus | `profiles` |
 | **3** | **Projects Portfolio** | Filterable & searchable case studies, impact highlights, GitHub/live demo links, dedicated `/projects/[slug]` pages | `projects` |
 | **4** | **Experience** | Chronological timeline of roles/internships, responsibilities, business contributions | `experiences` |
-| **5** | **Technical Skills** | Categorized competencies (SQL, Power BI, Python, Excel, AI tools) with proficiency tiers | `technical_skills` |
+| **5** | **Technical Skills** | Categorized competencies (Microsoft Excel, SQL, Power BI) with proficiency tiers | `technical_skills` |
 | **6** | **Certifications** | Verified credentials with issuing orgs, credential IDs, and verification links | `certifications` |
 | **7** | **Achievements** | Academic distinctions, hackathon awards, and supporting evidence | `achievements` |
 | **8** | **Academic Profile** | Education timeline and card views with institutions, grades/CGPA, and coursework | `education` |

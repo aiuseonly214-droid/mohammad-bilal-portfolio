@@ -1564,7 +1564,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       name="technologies_used"
                       defaultValue={editingItem?.technologies_used?.join(', ') || ''}
-                      placeholder="SQL, Power BI, Python, DAX"
+                      placeholder="Microsoft Excel, SQL, Power BI, DAX"
                       className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-slate-50"
                     />
                   </div>

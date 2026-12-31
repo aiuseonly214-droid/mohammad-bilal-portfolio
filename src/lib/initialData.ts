@@ -23,8 +23,8 @@ export const initialProfile: Profile = {
   id: '00000000-0000-0000-0000-000000000001',
   full_name: 'Mohammad Bilal',
   headline: 'Aspiring Data Analyst | Final-Year BCA Student (MET BKC, SPPU)',
-  short_intro: 'Final-year BCA student at MET Bhujbal Knowledge City (SPPU) passionate about Data Analytics, Business Intelligence, and technology-driven problem-solving. Skilled in Microsoft Excel, SQL, Power BI, Tableau, and Python.',
-  bio: 'I am Mohammad Bilal, a final-year Bachelor of Computer Applications (BCA) student at MET Bhujbal Knowledge City, affiliated with Savitribai Phule Pune University. I am passionate about Data Analytics, Business Intelligence and technology-driven problem-solving. I have developed practical knowledge of Microsoft Excel, SQL, Power BI, Tableau and Python. Through my internship experiences, I gained exposure to customer data management, raw data analysis, report preparation, operational support and professional communication. Beyond technical learning, I actively focus on improving my communication, English-speaking abilities, public speaking and interpersonal skills. I believe in continuous learning, practical experience and transforming knowledge into meaningful outcomes. I am currently seeking opportunities as a Data Analyst, Business Analyst or MIS Executive where I can contribute, learn and grow professionally.',
+  short_intro: 'Final-year BCA student at MET Bhujbal Knowledge City (SPPU) passionate about Data Analytics, Business Intelligence, and technology-driven problem-solving. Skilled in Microsoft Excel, SQL, and Power BI.',
+  bio: 'I am Mohammad Bilal, a final-year Bachelor of Computer Applications (BCA) student at MET Bhujbal Knowledge City, affiliated with Savitribai Phule Pune University. I am passionate about Data Analytics, Business Intelligence and technology-driven problem-solving. I have developed practical knowledge of Microsoft Excel, SQL, and Power BI. Through my internship experiences, I gained exposure to customer data management, raw data analysis, report preparation, operational support and professional communication. Beyond technical learning, I actively focus on improving my communication, English-speaking abilities, public speaking and interpersonal skills. I believe in continuous learning, practical experience and transforming knowledge into meaningful outcomes. I am currently seeking opportunities as a Data Analyst, Business Analyst or MIS Executive where I can contribute, learn and grow professionally.',
   personal_introduction: 'Final-year BCA student from Nashik, Maharashtra, combining analytical tools with practical internship experience and active communication growth.',
   career_interests: 'Data Analytics, Business Intelligence, MIS Reporting, Business Analysis, SQL Querying, and Dashboard Design.',
   professional_philosophy: 'I believe in continuous learning, practical experience, and transforming knowledge into meaningful outcomes.',
@@ -43,7 +43,7 @@ export const initialProfile: Profile = {
     'MIS Executive',
     'Final-Year BCA Student'
   ],
-  primary_technical_skills: ['Microsoft Excel', 'SQL', 'Power BI', 'Tableau', 'Python'],
+  primary_technical_skills: ['Microsoft Excel', 'SQL', 'Power BI'],
   updated_at: new Date().toISOString()
 };
 
@@ -51,7 +51,7 @@ export const initialSettings: WebsiteSettings = {
   id: 'current',
   website_title: 'Mohammad Bilal — Aspiring Data Analyst | Portfolio',
   website_description: 'Official portfolio of Mohammad Bilal, final-year BCA student at MET Bhujbal Knowledge City (SPPU), Nashik. Seeking Data Analyst, Business Analyst, and MIS Executive roles.',
-  seo_keywords: ['Mohammad Bilal', 'Mohammad Bilal Nashik', 'Data Analyst', 'Business Analyst', 'MIS Executive', 'BCA MET BKC SPPU', 'SQL', 'Power BI', 'Excel', 'Tableau', 'Python'],
+  seo_keywords: ['Mohammad Bilal', 'Mohammad Bilal Nashik', 'Data Analyst', 'Business Analyst', 'MIS Executive', 'BCA MET BKC SPPU', 'SQL', 'Power BI', 'Excel'],
   footer_text: 'Aspiring Data Analyst | Final-Year BCA Student at MET Bhujbal Knowledge City (SPPU), Nashik.',
   copyright_text: '© Mohammad Bilal. All rights reserved.',
   contact_email: 'khanbilal786092@gmail.com',
@@ -72,7 +72,7 @@ export const initialEducation: EducationRecord[] = [
     completion_year: 2026,
     grade_percentage_cgpa: '8.50 / 10 CGPA',
     location: 'Nashik, Maharashtra, India',
-    description: 'Final-year BCA student developing practical knowledge in Data Analytics, Business Intelligence, SQL, Excel, Power BI, Tableau, and Python.',
+    description: 'Final-year BCA student developing practical knowledge in Data Analytics, Business Intelligence, Microsoft Excel, SQL, and Power BI.',
     display_order: 1,
     is_published: true,
     created_at: new Date().toISOString(),
@@ -145,30 +145,6 @@ export const initialSkills: TechnicalSkill[] = [
     proficiency_percentage: 80,
     description: 'Interactive dashboards, data modeling, visual reporting, and business KPI tracking.',
     display_order: 3,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'skill-4',
-    skill_name: 'Tableau',
-    category: 'Tableau',
-    proficiency_level: 'Intermediate',
-    proficiency_percentage: 75,
-    description: 'Visual analytics, charts, interactive filters, and data storytelling.',
-    display_order: 4,
-    is_published: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
-  },
-  {
-    id: 'skill-5',
-    skill_name: 'Python',
-    category: 'Python',
-    proficiency_level: 'Intermediate',
-    proficiency_percentage: 75,
-    description: 'Practical Python for data handling, basic analysis, and automation.',
-    display_order: 5,
     is_published: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
@@ -315,7 +291,7 @@ export const initialCareerGoals: CareerGoal[] = [
     id: 'goal-1',
     category: 'Desired Job Roles',
     title: 'Data Analyst',
-    description: 'Seeking an entry-level Data Analyst role to apply SQL, Excel, Power BI, Tableau, and Python skills to real-world business problems.',
+    description: 'Seeking an entry-level Data Analyst role to apply Microsoft Excel, SQL, and Power BI skills to real-world business problems.',
     target_timeline: 'Immediate',
     display_order: 1,
     is_published: true,

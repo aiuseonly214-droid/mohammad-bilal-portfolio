@@ -226,7 +226,7 @@ STRICT RULES:
 
     // Default intelligent response
     return replyWithFallback(
-      `Hello! I am Mohammad Bilal's AI Portfolio Assistant. Mohammad is an ${profile.headline}. You can ask me about his technical skills (SQL, Python, Power BI), published projects, academic qualifications, certifications, or how to contact him directly.`
+      `Hello! I am Mohammad Bilal's Portfolio Assistant. Mohammad is an ${profile.headline}. You can ask me about his technical skills (Microsoft Excel, SQL, Power BI), published projects, academic qualifications, certifications, or how to contact him directly.`
     );
   } catch (error) {
     console.error('FAQ route error:', error);
